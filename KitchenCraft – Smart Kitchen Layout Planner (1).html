@@ -1,0 +1,4527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KitchenCraft – Smart Kitchen Layout Planner</title>
+  <!-- Google Fonts: Inter for crisp UI & Playfair Display for editorial headings -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & CSS VARIABLES (KitchenCraft Visual System)
+       ========================================================================== */
+    :root {
+      --bg-primary: #F7F6F2;
+      --bg-secondary: #FFFFFF;
+      --bg-subtle: #F0EFEA;
+      --text-primary: #252724;
+      --text-secondary: #777B75;
+      --accent-primary: #426B52;
+      --accent-primary-hover: #335540;
+      --accent-secondary: #A8BBA5;
+      --highlight: #E8DDCA;
+      --border-color: #E5E5DF;
+      --danger: #B84A39;
+      --danger-bg: #FDF2F0;
+      --warning: #B5731D;
+      --warning-bg: #FDF8EE;
+      --success-bg: #EDF3EF;
+
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-serif: 'Playfair Display', Georgia, serif;
+
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --radius-pill: 9999px;
+
+      --shadow-xs: 0 1px 2px rgba(37, 39, 36, 0.04);
+      --shadow-sm: 0 4px 12px rgba(37, 39, 36, 0.05);
+      --shadow-md: 0 10px 28px rgba(37, 39, 36, 0.08);
+      --shadow-lg: 0 20px 44px rgba(37, 39, 36, 0.12);
+
+      --transition: all 0.22s cubic-bezier(0.25, 0.8, 0.25, 1);
+      --container-max: 1320px;
+      --header-height: 74px;
+    }
+
+    /* ==========================================================================
+       2. RESET & BASE TYPOGRAPHY
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .editorial-title {
+      font-family: var(--font-serif);
+      font-weight: 600;
+      line-height: 1.2;
+      color: var(--text-primary);
+    }
+
+    h4, h5, h6 {
+      font-family: var(--font-sans);
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--container-max);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ==========================================================================
+       3. NAVIGATION HEADER
+       ========================================================================== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background-color: rgba(247, 246, 242, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-color);
+      height: var(--header-height);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 100%;
+      gap: 16px;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      background-color: var(--accent-primary);
+      color: #FFFFFF;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-xs);
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-name {
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .brand-tagline {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      list-style: none;
+    }
+
+    .nav-link {
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      background: transparent;
+    }
+
+    .nav-link:hover {
+      color: var(--text-primary);
+      background-color: rgba(66, 107, 82, 0.07);
+    }
+
+    .nav-link.active {
+      color: var(--accent-primary);
+      background-color: var(--bg-secondary);
+      border-color: var(--border-color);
+      box-shadow: var(--shadow-xs);
+      font-weight: 600;
+    }
+
+    .nav-badge {
+      background-color: var(--highlight);
+      color: var(--text-primary);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: var(--radius-pill);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 8px;
+      cursor: pointer;
+      color: var(--text-primary);
+    }
+
+    /* ==========================================================================
+       4. REUSABLE BUTTONS, BADGES & CARDS
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: var(--radius-pill);
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background-color: var(--accent-primary);
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(66, 107, 82, 0.22);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--accent-primary-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(66, 107, 82, 0.28);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-secondary);
+      color: var(--text-primary);
+      border-color: var(--border-color);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--accent-primary);
+      color: var(--accent-primary);
+      background-color: #FAF9F6;
+    }
+
+    .btn-soft {
+      background-color: var(--highlight);
+      color: var(--text-primary);
+    }
+
+    .btn-soft:hover:not(:disabled) {
+      background-color: #DFD0B7;
+    }
+
+    .btn-danger {
+      background-color: var(--danger-bg);
+      color: var(--danger);
+      border-color: rgba(184, 74, 57, 0.25);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background-color: var(--danger);
+      color: #FFFFFF;
+    }
+
+    .btn-sm {
+      padding: 6px 14px;
+      font-size: 0.82rem;
+    }
+
+    .btn-lg {
+      padding: 13px 26px;
+      font-size: 0.96rem;
+    }
+
+    .card {
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent-primary);
+      background-color: var(--success-bg);
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 14px;
+    }
+
+    /* ==========================================================================
+       5. MULTI-PAGE VIEW ROUTING SYSTEM
+       ========================================================================== */
+    main {
+      flex: 1;
+    }
+
+    .page-view {
+      display: none;
+      animation: fadeInView 0.28s ease-out;
+    }
+
+    .page-view.active {
+      display: block;
+    }
+
+    @keyframes fadeInView {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .page-header-banner {
+      padding: 40px 0 28px;
+      border-bottom: 1px solid var(--border-color);
+      background: linear-gradient(180deg, rgba(232, 221, 202, 0.26) 0%, rgba(247, 246, 242, 0) 100%);
+      margin-bottom: 32px;
+    }
+
+    .page-header-flex {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .page-title {
+      font-size: clamp(1.85rem, 3vw, 2.5rem);
+      margin-bottom: 8px;
+    }
+
+    .page-subtitle {
+      color: var(--text-secondary);
+      max-width: 640px;
+      font-size: 0.98rem;
+    }
+
+    /* ==========================================================================
+       6. PAGE 1: HOME PAGE STYLES
+       ========================================================================== */
+    .hero-section {
+      padding: 56px 0 64px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    .hero-title {
+      font-size: clamp(2.4rem, 4.2vw, 3.65rem);
+      letter-spacing: -0.02em;
+      margin-bottom: 20px;
+    }
+
+    .hero-description {
+      font-size: 1.08rem;
+      color: var(--text-secondary);
+      margin-bottom: 30px;
+      max-width: 540px;
+    }
+
+    .hero-cta-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 36px;
+    }
+
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .hero-metric-val {
+      font-family: var(--font-serif);
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--accent-primary);
+    }
+
+    .hero-metric-lbl {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .hero-media {
+      position: relative;
+    }
+
+    .hero-image-frame {
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-lg);
+      background-color: var(--highlight);
+      aspect-ratio: 4 / 3;
+    }
+
+    .hero-image-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .hero-floating-card {
+      position: absolute;
+      bottom: -18px;
+      left: 24px;
+      right: 24px;
+      background-color: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .section-block {
+      padding: 64px 0;
+    }
+
+    .section-header-center {
+      text-align: center;
+      max-width: 660px;
+      margin: 0 auto 44px;
+    }
+
+    .section-header-center h2 {
+      font-size: clamp(1.8rem, 3vw, 2.35rem);
+      margin-bottom: 12px;
+    }
+
+    .section-header-center p {
+      color: var(--text-secondary);
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .feature-card {
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--accent-secondary);
+    }
+
+    .feature-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background-color: var(--success-bg);
+      color: var(--accent-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .feature-card h3 {
+      font-size: 1.35rem;
+      margin-bottom: 12px;
+    }
+
+    .feature-list {
+      list-style: none;
+      margin: 14px 0 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .feature-list li {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .feature-list li::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--accent-primary);
+      flex-shrink: 0;
+    }
+
+    .workflow-band {
+      background-color: var(--bg-secondary);
+      border-top: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .workflow-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+    }
+
+    .step-card {
+      padding: 28px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      position: relative;
+    }
+
+    .step-number {
+      font-family: var(--font-serif);
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--accent-secondary);
+      line-height: 1;
+      margin-bottom: 12px;
+    }
+
+    .step-card h3 {
+      font-size: 1.25rem;
+      margin-bottom: 8px;
+    }
+
+    .step-card p {
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+    }
+
+    /* ==========================================================================
+       7. PAGE 2: KITCHEN DIMENSIONS STYLES
+       ========================================================================== */
+    .dimensions-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 28px;
+      padding-bottom: 64px;
+      align-items: start;
+    }
+
+    .form-card {
+      padding: 28px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text-primary);
+    }
+
+    .form-hint {
+      font-weight: 400;
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-size: 0.94rem;
+      transition: var(--transition);
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+      background-color: var(--bg-secondary);
+      box-shadow: 0 0 0 3px rgba(66, 107, 82, 0.14);
+    }
+
+    .form-control.is-invalid {
+      border-color: var(--danger);
+      background-color: var(--danger-bg);
+    }
+
+    .field-error {
+      display: none;
+      font-size: 0.78rem;
+      color: var(--danger);
+      margin-top: 5px;
+      font-weight: 500;
+    }
+
+    .field-error.visible {
+      display: block;
+    }
+
+    .shape-selector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .shape-option {
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 12px 10px;
+      text-align: center;
+      cursor: pointer;
+      background-color: var(--bg-primary);
+      transition: var(--transition);
+    }
+
+    .shape-option:hover {
+      border-color: var(--accent-secondary);
+    }
+
+    .shape-option.selected {
+      border-color: var(--accent-primary);
+      background-color: var(--success-bg);
+      color: var(--accent-primary);
+      font-weight: 600;
+    }
+
+    .experimental-tag {
+      display: inline-block;
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background-color: var(--highlight);
+      color: var(--text-primary);
+      margin-top: 4px;
+    }
+
+    .metrics-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat-tile {
+      background-color: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+    }
+
+    .stat-tile-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .stat-tile-value {
+      font-family: var(--font-serif);
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--accent-primary);
+    }
+
+    .room-preview-box {
+      background-color: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+
+    .room-preview-svg-wrap {
+      width: 100%;
+      height: 290px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .saved-banner {
+      background-color: var(--success-bg);
+      border: 1px solid rgba(66, 107, 82, 0.25);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      font-size: 0.86rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* ==========================================================================
+       8. PAGE 3: CABINET PLANNER STYLES
+       ========================================================================== */
+    .cabinets-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+      padding: 16px 20px;
+    }
+
+    .category-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .cat-pill {
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 0.84rem;
+      font-weight: 500;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-primary);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .cat-pill:hover {
+      border-color: var(--accent-primary);
+      color: var(--text-primary);
+    }
+
+    .cat-pill.active {
+      background-color: var(--accent-primary);
+      color: #FFFFFF;
+      border-color: var(--accent-primary);
+    }
+
+    .search-sort-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-input-wrap {
+      position: relative;
+      min-width: 230px;
+    }
+
+    .search-input-wrap input {
+      padding-left: 36px;
+    }
+
+    .search-icon-abs {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-secondary);
+      pointer-events: none;
+    }
+
+    .cabinets-workspace {
+      display: grid;
+      grid-template-columns: 1fr 370px;
+      gap: 28px;
+      padding-bottom: 64px;
+      align-items: start;
+    }
+
+    .cabinet-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 20px;
+    }
+
+    .cabinet-card {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .cabinet-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--accent-secondary);
+    }
+
+    .cabinet-illustration {
+      height: 156px;
+      background: linear-gradient(180deg, #F4F3EE 0%, #ECEAE2 100%);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 14px;
+    }
+
+    .cabinet-id-tag {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      padding: 2px 8px;
+      border-radius: 4px;
+      color: var(--text-secondary);
+    }
+
+    .cabinet-cat-tag {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 0.72rem;
+      font-weight: 500;
+      background-color: var(--highlight);
+      color: var(--text-primary);
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+    }
+
+    .cabinet-body {
+      padding: 18px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .cabinet-title {
+      font-family: var(--font-sans);
+      font-size: 1.02rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .cabinet-desc {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .cabinet-specs-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      background-color: var(--bg-primary);
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .cabinet-footer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 6px;
+    }
+
+    .cabinet-price {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--accent-primary);
+    }
+
+    .selected-panel {
+      position: sticky;
+      top: calc(var(--header-height) + 20px);
+      padding: 22px;
+    }
+
+    .selected-list {
+      max-height: 360px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 16px 0;
+      padding-right: 4px;
+    }
+
+    .selected-item {
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      background-color: var(--bg-primary);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .selected-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .selected-item-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-pill);
+      background-color: var(--bg-secondary);
+      overflow: hidden;
+    }
+
+    .qty-btn {
+      width: 28px;
+      height: 26px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qty-btn:hover {
+      background-color: var(--bg-subtle);
+      color: var(--accent-primary);
+    }
+
+    .qty-val {
+      min-width: 28px;
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .cost-summary-box {
+      border-top: 1px solid var(--border-color);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cost-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .cost-row.total {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      padding-top: 6px;
+      border-top: 1px dashed var(--border-color);
+    }
+
+    /* ==========================================================================
+       9. PAGE 4: INTERACTIVE LAYOUT VISUALIZER (CENTREPIECE)
+       ========================================================================== */
+    .visualizer-wrapper {
+      padding: 20px 0 48px;
+    }
+
+    .viz-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 14px 20px;
+      margin-bottom: 18px;
+    }
+
+    .viz-project-meta {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .viz-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .viz-status-pill.valid {
+      background-color: var(--success-bg);
+      color: var(--accent-primary);
+    }
+
+    .viz-status-pill.warning {
+      background-color: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .viz-toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .viz-mobile-toggles {
+      display: none;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .viz-three-col {
+      display: grid;
+      grid-template-columns: 290px 1fr 300px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .viz-sidebar {
+      padding: 18px;
+      max-height: 760px;
+      overflow-y: auto;
+    }
+
+    .viz-sidebar-title {
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .viz-lib-item {
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      background-color: var(--bg-primary);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: var(--transition);
+    }
+
+    .viz-lib-item:hover {
+      border-color: var(--accent-primary);
+      background-color: var(--bg-secondary);
+    }
+
+    .viz-canvas-card {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .viz-canvas-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .viz-svg-viewport {
+      width: 100%;
+      height: 580px;
+      background-color: #FAF9F5;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      overflow: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      touch-action: none;
+    }
+
+    #kitchen-floorplan-svg {
+      transition: width 0.15s ease, height 0.15s ease;
+      user-select: none;
+    }
+
+    .cab-svg-group {
+      cursor: grab;
+    }
+
+    .cab-svg-group:active {
+      cursor: grabbing;
+    }
+
+    .viz-legend {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      border: 1.5px solid #252724;
+      display: inline-block;
+    }
+
+    .inspector-box {
+      background-color: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .coord-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .rotate-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    /* ==========================================================================
+       10. PAGE 5: MY DESIGNS & SUMMARY STYLES
+       ========================================================================== */
+    .designs-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 28px;
+      padding-bottom: 64px;
+      align-items: start;
+    }
+
+    .saved-projects-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .project-card {
+      padding: 20px;
+      cursor: pointer;
+    }
+
+    .project-card.active-project {
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 2px rgba(66, 107, 82, 0.16), var(--shadow-md);
+    }
+
+    .project-card-grid {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .project-mini-svg {
+      width: 110px;
+      height: 90px;
+      background-color: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .project-actions-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .summary-sheet {
+      padding: 30px;
+    }
+
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      font-size: 0.88rem;
+    }
+
+    .spec-table th,
+    .spec-table td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .spec-table th {
+      background-color: var(--bg-primary);
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* ==========================================================================
+       11. FOOTER & MODALS / TOASTS
+       ========================================================================== */
+    .site-footer {
+      background-color: var(--bg-secondary);
+      border-top: 1px solid var(--border-color);
+      padding: 48px 0 28px;
+      margin-top: auto;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 0.8fr 1.2fr;
+      gap: 36px;
+      padding-bottom: 32px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .footer-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .footer-links button {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      text-align: left;
+      font-size: 0.9rem;
+      padding: 0;
+    }
+
+    .footer-links button:hover {
+      color: var(--accent-primary);
+    }
+
+    .academic-box {
+      background-color: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .academic-box strong {
+      color: var(--text-primary);
+    }
+
+    .footer-bottom {
+      padding-top: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    /* Custom Toast Notification (replaces alert()) */
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 380px;
+    }
+
+    .toast-msg {
+      background-color: var(--text-primary);
+      color: #FFFFFF;
+      padding: 13px 18px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      font-size: 0.88rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: slideUpToast 0.25s ease;
+    }
+
+    .toast-msg.success {
+      border-left: 4px solid var(--accent-secondary);
+    }
+
+    .toast-msg.warning {
+      border-left: 4px solid #E5A93B;
+    }
+
+    .toast-msg.error {
+      border-left: 4px solid var(--danger);
+    }
+
+    @keyframes slideUpToast {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Custom Modal Dialog (replaces confirm() and prompt()) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(37, 39, 36, 0.48);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      max-width: 680px;
+      width: 100%;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-body {
+      padding: 22px 24px;
+      overflow-y: auto;
+    }
+
+    .modal-footer {
+      padding: 14px 24px;
+      border-top: 1px solid var(--border-color);
+      background-color: var(--bg-primary);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .code-viewer-pre {
+      background-color: #1E201D;
+      color: #E8E6DF;
+      padding: 16px;
+      border-radius: var(--radius-sm);
+      font-family: 'Courier New', monospace;
+      font-size: 0.8rem;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      line-height: 1.5;
+      max-height: 400px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      border: 1px dashed var(--border-color);
+      border-radius: var(--radius-md);
+      background-color: var(--bg-primary);
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       12. RESPONSIVE MEDIA QUERIES (responsive.css)
+       ========================================================================== */
+    @media (max-width: 1140px) {
+      .viz-three-col {
+        grid-template-columns: 260px 1fr;
+      }
+      .viz-right-sidebar {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 960px) {
+      .hero-grid,
+      .dimensions-layout,
+      .cabinets-workspace,
+      .designs-layout,
+      .footer-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .features-grid,
+      .workflow-grid,
+      .gallery-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .selected-panel {
+        position: static;
+      }
+
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: var(--header-height);
+        left: 0;
+        right: 0;
+        background-color: var(--bg-secondary);
+        border-bottom: 1px solid var(--border-color);
+        flex-direction: column;
+        padding: 16px 24px;
+        align-items: stretch;
+        box-shadow: var(--shadow-md);
+      }
+
+      .nav-links.open {
+        display: flex;
+      }
+
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+
+      .viz-three-col {
+        grid-template-columns: 1fr;
+      }
+
+      .viz-mobile-toggles {
+        display: flex;
+      }
+
+      .viz-sidebar.mobile-hidden {
+        display: none;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .features-grid,
+      .workflow-grid,
+      .gallery-grid,
+      .form-grid-2,
+      .metrics-summary-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-floating-card {
+        position: static;
+        margin-top: 12px;
+      }
+
+      .viz-svg-viewport {
+        height: 430px;
+      }
+    }
+
+    /* Clean Print Stylesheet for Design Summary Export */
+    @media print {
+      .site-header, .site-footer, .no-print, .saved-projects-list, .page-header-banner {
+        display: none !important;
+      }
+      body {
+        background: #FFFFFF;
+      }
+      .designs-layout {
+        display: block;
+      }
+      .summary-sheet {
+        box-shadow: none;
+        border: none;
+        padding: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       EMBEDDED XML DATA SOURCE (xml/cabinet-data.xml)
+       Loaded via Fetch API + DOMParser in XMLCabinetLoader module
+       ======================================================================== -->
+  <script type="application/xml" id="embedded-cabinet-xml"><?xml version="1.0" encoding="UTF-8"?>
+<cabinetCollection>
+  <cabinet>
+    <id>C001</id>
+    <name>Standard Single-Door Base 600</name>
+    <category>Base Cabinets</category>
+    <width>0.60</width>
+    <height>0.85</height>
+    <depth>0.60</depth>
+    <price>4500</price>
+    <description>Standard modular single-door floor base cabinet with adjustable shelf.</description>
+  </cabinet>
+  <cabinet>
+    <id>C002</id>
+    <name>Double-Door Wide Base 900</name>
+    <category>Base Cabinets</category>
+    <width>0.90</width>
+    <height>0.85</height>
+    <depth>0.60</depth>
+    <price>6400</price>
+    <description>Spacious double-door base cabinet for cookware and prep runs.</description>
+  </cabinet>
+  <cabinet>
+    <id>C003</id>
+    <name>Standard Wall Upper Unit 600</name>
+    <category>Wall Cabinets</category>
+    <width>0.60</width>
+    <height>0.72</height>
+    <depth>0.35</depth>
+    <price>3600</price>
+    <description>Wall-mounted overhead cabinet with two adjustable melamine shelves.</description>
+  </cabinet>
+  <cabinet>
+    <id>C004</id>
+    <name>Fluted Glass Display Wall 900</name>
+    <category>Wall Cabinets</category>
+    <width>0.90</width>
+    <height>0.72</height>
+    <depth>0.35</depth>
+    <price>5900</price>
+    <description>Double-door upper cabinet featuring architectural fluted tempered glass.</description>
+  </cabinet>
+  <cabinet>
+    <id>C005</id>
+    <name>Full-Height Pantry Larder 600</name>
+    <category>Tall Cabinets</category>
+    <width>0.60</width>
+    <height>2.10</height>
+    <depth>0.60</depth>
+    <price>12800</price>
+    <description>Floor-to-ceiling dry-goods pantry tower with five internal storage tiers.</description>
+  </cabinet>
+  <cabinet>
+    <id>C006</id>
+    <name>Built-In Oven &amp; Microwave Tower</name>
+    <category>Tall Cabinets</category>
+    <width>0.60</width>
+    <height>2.10</height>
+    <depth>0.60</depth>
+    <price>14200</price>
+    <description>Ergonomic eye-level appliance housing tower with lower pan drawers.</description>
+  </cabinet>
+  <cabinet>
+    <id>C007</id>
+    <name>Corner Carousel Base Unit 900</name>
+    <category>Corner Cabinets</category>
+    <width>0.90</width>
+    <height>0.85</height>
+    <depth>0.90</depth>
+    <price>9800</price>
+    <description>L-corner base cabinet equipped with 270-degree rotating kidney trays.</description>
+  </cabinet>
+  <cabinet>
+    <id>C008</id>
+    <name>Diagonal Corner Wall Cabinet 650</name>
+    <category>Corner Cabinets</category>
+    <width>0.65</width>
+    <height>0.72</height>
+    <depth>0.65</depth>
+    <price>5400</price>
+    <description>Angled upper corner joiner unit across perpendicular wall runs.</description>
+  </cabinet>
+  <cabinet>
+    <id>C009</id>
+    <name>Three-Tier Cutlery &amp; Pan Drawer 600</name>
+    <category>Drawer Units</category>
+    <width>0.60</width>
+    <height>0.85</height>
+    <depth>0.60</depth>
+    <price>7200</price>
+    <description>Soft-close tandem box drawer bank with cutlery organizer and pan drawers.</description>
+  </cabinet>
+  <cabinet>
+    <id>C010</id>
+    <name>Under-Mount Single Sink Base 800</name>
+    <category>Sink Cabinets</category>
+    <width>0.80</width>
+    <height>0.85</height>
+    <depth>0.60</depth>
+    <price>6100</price>
+    <description>Moisture-resistant marine-ply sink base with plumbing clearance back.</description>
+  </cabinet>
+</cabinetCollection></script>
+
+  <!-- ========================================================================
+       SHARED HEADER & NAVIGATION BAR
+       ======================================================================== -->
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="#home" class="brand-logo" data-route="home" aria-label="KitchenCraft Home">
+        <div class="brand-mark">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="12" y1="12" x2="12" y2="21"></line>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">KitchenCraft</span>
+          <span class="brand-tagline">Layout Architect</span>
+        </div>
+      </a>
+
+      <nav aria-label="Primary Navigation">
+        <ul class="nav-links" id="primary-nav-links">
+          <li><button type="button" class="nav-link active" data-route="home">Home</button></li>
+          <li><button type="button" class="nav-link" data-route="dimensions">Kitchen Dimensions</button></li>
+          <li>
+            <button type="button" class="nav-link" data-route="cabinets">
+              Cabinet Planner
+              <span class="nav-badge" id="nav-cab-count">0</span>
+            </button>
+          </li>
+          <li><button type="button" class="nav-link" data-route="visualizer">Layout Visualizer</button></li>
+          <li>
+            <button type="button" class="nav-link" data-route="designs">
+              My Designs
+              <span class="nav-badge" id="nav-design-count">0</span>
+            </button>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="btn btn-primary btn-sm" data-route="dimensions">Start Planning</button>
+        <button type="button" class="mobile-menu-btn" id="mobile-menu-toggle" aria-label="Toggle Menu">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MAIN CONTENT AREA (5 INTERCONNECTED PAGES)
+       ======================================================================== -->
+  <main id="app-main">
+
+    <!-- ======================================================================
+         PAGE 1: HOME PAGE (index.html)
+         ====================================================================== -->
+    <section id="view-home" class="page-view active" aria-labelledby="hero-heading">
+      <div class="container hero-section">
+        <div class="hero-grid">
+          <div>
+            <span class="eyebrow">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+              Precision Architectural Kitchen Planner
+            </span>
+            <h1 id="hero-heading" class="hero-title">Design Your Dream Kitchen, One Detail at a Time.</h1>
+            <p class="hero-description">
+              Plan your kitchen dimensions, arrange modular cabinets from structured XML specifications, and visualize your ideal kitchen layout with an interactive 2D architectural floor planner.
+            </p>
+            <div class="hero-cta-group">
+              <button type="button" class="btn btn-primary btn-lg" data-route="dimensions">
+                Start Planning
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </button>
+              <a href="#home-features" class="btn btn-secondary btn-lg">Explore Features</a>
+            </div>
+            <div class="hero-metrics">
+              <div>
+                <div class="hero-metric-val">0.05 m</div>
+                <div class="hero-metric-lbl">Grid Snap Precision</div>
+              </div>
+              <div>
+                <div class="hero-metric-val">14 Units</div>
+                <div class="hero-metric-lbl">XML Cabinet Catalog</div>
+              </div>
+              <div>
+                <div class="hero-metric-val">2D SVG</div>
+                <div class="hero-metric-lbl">Live Collision Engine</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-media">
+            <div class="hero-image-frame">
+              <img
+                src="https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=1400&q=80"
+                alt="Modern Scandinavian modular kitchen with warm wooden cabinetry and marble countertops"
+                onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22800%22 height=%22600%22 viewBox=%220 0 800 600%22><rect width=%22800%22 height=%22600%22 fill=%22%23E8DDCA%22/><rect x=%2280%22 y=%22120%22 width=%22640%22 height=%22360%22 rx=%2212%22 fill=%22%23FFFFFF%22 stroke=%22%23426B52%22 stroke-width=%224%22/><text x=%22400%22 y=%22300%22 font-family=%22sans-serif%22 font-size=%2226%22 fill=%22%23252724%22 text-anchor=%22middle%22>KitchenCraft Architectural Studio</text></svg>';"
+              />
+            </div>
+            <div class="hero-floating-card">
+              <div>
+                <div style="font-size: 0.78rem; color: var(--text-secondary); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;">Active Workspace</div>
+                <div id="hero-active-summary" style="font-weight: 600; font-size: 0.95rem;">4.50m × 3.60m • Rectangular Plan</div>
+              </div>
+              <button type="button" class="btn btn-soft btn-sm" data-route="visualizer">Open Visualizer</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Features Section -->
+      <section id="home-features" class="section-block">
+        <div class="container">
+          <div class="section-header-center">
+            <span class="eyebrow">Core Capabilities</span>
+            <h2>Architectural Planning Tools Built for Clarity</h2>
+            <p>Every stage of kitchen spatial planning is structured around real metric geometry, modular cabinet data, and live visual validation.</p>
+          </div>
+
+          <div class="features-grid">
+            <article class="card feature-card">
+              <div>
+                <div class="feature-icon">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+                </div>
+                <h3>Smart Dimension Planning</h3>
+                <ul class="feature-list">
+                  <li>Enter kitchen measurements in metric units</li>
+                  <li>Calculate floor area &amp; room perimeter automatically</li>
+                  <li>Validate room dimensions, doors &amp; windows</li>
+                </ul>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" data-route="dimensions">Configure Dimensions →</button>
+            </article>
+
+            <article class="card feature-card">
+              <div>
+                <div class="feature-icon">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                </div>
+                <h3>Intelligent Cabinet Arrangement</h3>
+                <ul class="feature-list">
+                  <li>Select different cabinet types from XML catalog</li>
+                  <li>Configure cabinet dimensions &amp; quantities</li>
+                  <li>Arrange cabinets according to your space</li>
+                </ul>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" data-route="cabinets">Browse Cabinets →</button>
+            </article>
+
+            <article class="card feature-card">
+              <div>
+                <div class="feature-icon">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+                </div>
+                <h3>Interactive Layout Visualization</h3>
+                <ul class="feature-list">
+                  <li>View your kitchen in a scaled 2D floor plan</li>
+                  <li>See exact cabinet positions &amp; door swings</li>
+                  <li>Modify, rotate &amp; validate your layout</li>
+                </ul>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" data-route="visualizer">Launch Visualizer →</button>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- How It Works Section -->
+      <section class="section-block workflow-band">
+        <div class="container">
+          <div class="section-header-center">
+            <span class="eyebrow">Three-Step Workflow</span>
+            <h2>How KitchenCraft Works</h2>
+            <p>Move seamlessly from raw room measurements to a verified modular layout ready for export.</p>
+          </div>
+
+          <div class="workflow-grid">
+            <div class="step-card">
+              <div class="step-number">01</div>
+              <h3>Measure your kitchen</h3>
+              <p>Define room length, width, ceiling height, door clearance, and window spans with real-time top-view geometry feedback.</p>
+            </div>
+            <div class="step-card">
+              <div class="step-number">02</div>
+              <h3>Select and arrange cabinets</h3>
+              <p>Filter base, wall, tall, corner, drawer, and sink modules parsed from structured XML and calculate estimated budgets.</p>
+            </div>
+            <div class="step-card">
+              <div class="step-number">03</div>
+              <h3>Visualize and save your design</h3>
+              <p>Drag, snap, and rotate cabinets inside your scaled 2D SVG plan, resolve overlaps, and save or print complete project specs.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ======================================================================
+         PAGE 2: KITCHEN DIMENSIONS (dimensions.html)
+         ====================================================================== -->
+    <section id="view-dimensions" class="page-view" aria-labelledby="dim-heading">
+      <div class="page-header-banner">
+        <div class="container page-header-flex">
+          <div>
+            <span class="eyebrow">Step 01 • Spatial Parameters</span>
+            <h1 id="dim-heading" class="page-title">Kitchen Dimensions</h1>
+            <p class="page-subtitle">Define your room geometry, architectural openings, and ceiling height in metric units. Changes update your live floor plan preview immediately.</p>
+          </div>
+          <button type="button" class="btn btn-secondary" data-route="cabinets">Next: Cabinet Planner →</button>
+        </div>
+      </div>
+
+      <div class="container dimensions-layout">
+        <!-- Left Column: Measurement Form -->
+        <div class="card form-card">
+          <h2 style="font-size: 1.45rem; margin-bottom: 6px;">Room Specifications</h2>
+          <p style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 22px;">All dimensions are measured internally from finished wall to finished wall.</p>
+
+          <form id="dimensions-form" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="dim-kitchen-name">
+                Kitchen Project Name
+                <span class="form-hint">Required</span>
+              </label>
+              <input type="text" id="dim-kitchen-name" class="form-control" placeholder="e.g., Main Residence Modular Kitchen" required />
+              <div class="field-error" id="err-kitchen-name">Please enter a valid project name (2–60 characters).</div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Kitchen Shape</label>
+              <div class="shape-selector" id="shape-selector-group" role="radiogroup" aria-label="Kitchen Shape">
+                <div class="shape-option selected" data-shape="rectangular" tabindex="0" role="radio" aria-checked="true">
+                  <div>Rectangular</div>
+                  <div class="form-hint">Standard</div>
+                </div>
+                <div class="shape-option" data-shape="square" tabindex="0" role="radio" aria-checked="false">
+                  <div>Square</div>
+                  <div class="form-hint">Equal Sides</div>
+                </div>
+                <div class="shape-option" data-shape="l-shaped" tabindex="0" role="radio" aria-checked="false">
+                  <div>L-Shaped</div>
+                  <span class="experimental-tag">Experimental</span>
+                </div>
+              </div>
+              <input type="hidden" id="dim-shape" value="rectangular" />
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="form-label" for="dim-length">
+                  Kitchen Length (m)
+                  <span class="form-hint">2.0 – 15.0 m</span>
+                </label>
+                <input type="number" id="dim-length" class="form-control" step="0.05" min="2" max="15" value="4.50" required />
+                <div class="field-error" id="err-length">Length must be between 2.00m and 15.00m.</div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="dim-width">
+                  Kitchen Width (m)
+                  <span class="form-hint">2.0 – 15.0 m</span>
+                </label>
+                <input type="number" id="dim-width" class="form-control" step="0.05" min="2" max="15" value="3.60" required />
+                <div class="field-error" id="err-width">Width must be between 2.00m and 15.00m.</div>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="form-label" for="dim-ceiling">
+                  Ceiling Height (m)
+                  <span class="form-hint">2.1 – 5.0 m</span>
+                </label>
+                <input type="number" id="dim-ceiling" class="form-control" step="0.05" min="2.1" max="5" value="2.80" required />
+                <div class="field-error" id="err-ceiling">Ceiling height must be between 2.10m and 5.00m.</div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="dim-door">
+                  Door Width (m)
+                  <span class="form-hint">0.6 – 2.0 m</span>
+                </label>
+                <input type="number" id="dim-door" class="form-control" step="0.05" min="0.6" max="2.0" value="0.90" required />
+                <div class="field-error" id="err-door">Door width must be 0.60m–2.00m and fit within wall length.</div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="dim-window">
+                Window Width (m)
+                <span class="form-hint">0.0 – 4.0 m</span>
+              </label>
+              <input type="number" id="dim-window" class="form-control" step="0.05" min="0" max="4.0" value="1.50" required />
+              <div class="field-error" id="err-window">Window width must be 0.00m–4.00m and fit within wall length.</div>
+            </div>
+
+            <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px;">
+              <button type="submit" class="btn btn-primary">Save Dimensions</button>
+              <button type="button" id="btn-save-continue-cabinets" class="btn btn-soft">Save &amp; Continue to Cabinets →</button>
+              <button type="button" id="btn-reset-dimensions" class="btn btn-secondary">Reset</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Right Column: Visual Measurement Summary & Top-View Diagram -->
+        <div class="card form-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <h2 style="font-size: 1.45rem;">Measurement Summary</h2>
+            <span class="eyebrow" style="margin-bottom: 0;" id="dim-shape-badge">Rectangular</span>
+          </div>
+
+          <div class="metrics-summary-grid">
+            <div class="stat-tile">
+              <div class="stat-tile-label">Total Floor Area</div>
+              <div class="stat-tile-value" id="calc-area">16.20 m²</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-tile-label">Room Perimeter</div>
+              <div class="stat-tile-value" id="calc-perimeter">16.20 m</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-tile-label">Ceiling Height</div>
+              <div class="stat-tile-value" id="calc-ceiling">2.80 m</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-tile-label">Room Volume</div>
+              <div class="stat-tile-value" id="calc-volume">45.36 m³</div>
+            </div>
+          </div>
+
+          <div class="room-preview-box">
+            <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 8px;">
+              <span>Live Top-View Architectural Diagram</span>
+              <span>Grid: 1.00 m</span>
+            </div>
+            <div class="room-preview-svg-wrap" id="dimensions-svg-container">
+              <!-- Dynamically rendered SVG diagram -->
+            </div>
+          </div>
+
+          <div class="saved-banner">
+            <div>
+              <strong>Saved in LocalStorage:</strong>
+              <span id="saved-dim-readout">Main Kitchen — 4.50m × 3.60m (Rectangular)</span>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" data-route="visualizer">View in Visualizer</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         PAGE 3: CABINET PLANNER (cabinets.html)
+         ====================================================================== -->
+    <section id="view-cabinets" class="page-view" aria-labelledby="cab-heading">
+      <div class="page-header-banner">
+        <div class="container page-header-flex">
+          <div>
+            <span class="eyebrow">Step 02 • XML Modular Catalog</span>
+            <h1 id="cab-heading" class="page-title">Cabinet Planner</h1>
+            <p class="page-subtitle">Browse modular cabinets parsed dynamically from <code>xml/cabinet-data.xml</code> via DOMParser. Configure quantities and estimate your kitchen build budget.</p>
+          </div>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-primary" data-route="visualizer">Continue to Layout Visualizer →</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="container">
+        <!-- Category Filter & Search Bar -->
+        <div class="card cabinets-toolbar">
+          <div class="category-pills" id="cabinet-category-filters" role="tablist" aria-label="Cabinet Categories">
+            <button type="button" class="cat-pill active" data-category="All">All Units</button>
+            <button type="button" class="cat-pill" data-category="Base Cabinets">Base Cabinets</button>
+            <button type="button" class="cat-pill" data-category="Wall Cabinets">Wall Cabinets</button>
+            <button type="button" class="cat-pill" data-category="Tall Cabinets">Tall Cabinets</button>
+            <button type="button" class="cat-pill" data-category="Corner Cabinets">Corner Cabinets</button>
+            <button type="button" class="cat-pill" data-category="Drawer Units">Drawer Units</button>
+            <button type="button" class="cat-pill" data-category="Sink Cabinets">Sink Cabinets</button>
+          </div>
+
+          <div class="search-sort-group">
+            <div class="search-input-wrap">
+              <svg class="search-icon-abs" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="search" id="cabinet-search-input" class="form-control" placeholder="Search cabinets..." aria-label="Search cabinets by name" />
+            </div>
+            <select id="cabinet-sort-select" class="form-control" style="width: auto;" aria-label="Sort cabinets">
+              <option value="default">Sort: Catalog Order</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="width-asc">Width: Narrow to Wide</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Two-Column Catalog + Selected Cabinets Panel -->
+        <div class="cabinets-workspace">
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; font-size: 0.85rem; color: var(--text-secondary);">
+              <span id="xml-status-banner">Loading structured cabinet catalog from XML...</span>
+              <span id="cabinet-result-count">14 modules shown</span>
+            </div>
+            <div class="cabinet-cards-grid" id="cabinet-catalog-grid">
+              <!-- Populated dynamically from XML DOMParser -->
+            </div>
+          </div>
+
+          <!-- Sticky Selected Cabinets Panel -->
+          <aside class="card selected-panel" aria-label="Selected Cabinets Summary">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <h2 style="font-size: 1.3rem;">Selected Cabinets</h2>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-clear-selected-cabinets">Clear</button>
+            </div>
+            <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 4px;" id="cab-room-context">
+              Room Area: 16.20 m²
+            </p>
+
+            <div class="selected-list" id="selected-cabinets-list">
+              <!-- Populated dynamically -->
+            </div>
+
+            <div class="cost-summary-box">
+              <div class="cost-row">
+                <span>Total Cabinet Units</span>
+                <strong id="sel-total-units">0</strong>
+              </div>
+              <div class="cost-row">
+                <span>Footprint Coverage</span>
+                <strong id="sel-footprint-area">0.00 m² (0%)</strong>
+              </div>
+              <div class="cost-row total">
+                <span>Estimated Cost</span>
+                <span style="color: var(--accent-primary);" id="sel-total-price">₹0</span>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 16px;">
+              <button type="button" class="btn btn-primary" data-route="visualizer">Arrange in Layout Visualizer →</button>
+              <button type="button" class="btn btn-soft btn-sm" id="btn-save-cabinet-selection">Save Selection to Storage</button>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         PAGE 4: INTERACTIVE LAYOUT VISUALIZER (visualizer.html)
+         ====================================================================== -->
+    <section id="view-visualizer" class="page-view" aria-labelledby="viz-heading">
+      <div class="container visualizer-wrapper">
+        <!-- Top Architectural Workspace Bar -->
+        <div class="card viz-topbar">
+          <div class="viz-project-meta">
+            <div>
+              <div style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-secondary); font-weight: 600;">2D Architectural Floor Plan</div>
+              <h1 id="viz-heading" style="font-size: 1.35rem; font-family: var(--font-serif);">
+                <span id="viz-project-title">Main Kitchen Layout</span>
+                <span style="font-family: var(--font-sans); font-size: 0.85rem; font-weight: 500; color: var(--text-secondary); margin-left: 8px;" id="viz-room-dims-badge">4.50m × 3.60m</span>
+              </h1>
+            </div>
+            <span class="viz-status-pill valid" id="viz-validation-status">
+              ● Layout Valid • 0 Overlaps
+            </span>
+          </div>
+
+          <div class="viz-toolbar-actions">
+            <button type="button" class="btn btn-soft btn-sm" id="btn-viz-auto-arrange" title="Automatically place selected cabinets along walls">Auto-Arrange</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-viz-clear">Clear Layout</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-viz-save-design">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              Save Design
+            </button>
+          </div>
+        </div>
+
+        <!-- Mobile Drawer Toggle Buttons -->
+        <div class="viz-mobile-toggles">
+          <button type="button" class="btn btn-secondary btn-sm" id="toggle-viz-left">Toggle Cabinet Library</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="toggle-viz-right">Toggle Inspector</button>
+        </div>
+
+        <!-- Three-Section CAD Workspace -->
+        <div class="viz-three-col">
+          <!-- LEFT SIDEBAR: Cabinet Library -->
+          <aside class="card viz-sidebar" id="viz-left-sidebar" aria-label="Cabinet Library">
+            <div class="viz-sidebar-title">
+              <span>Cabinet Library</span>
+              <span style="font-size: 0.72rem; color: var(--accent-primary);" id="viz-unplaced-badge">0 unplaced</span>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 12px;">
+              <select id="viz-lib-filter" class="form-control" style="padding: 7px 10px; font-size: 0.84rem;" aria-label="Filter library cabinets">
+                <option value="selected">My Selected Cabinets First</option>
+                <option value="All">All Catalog Categories</option>
+                <option value="Base Cabinets">Base Cabinets</option>
+                <option value="Wall Cabinets">Wall Cabinets</option>
+                <option value="Tall Cabinets">Tall Cabinets</option>
+                <option value="Corner Cabinets">Corner Cabinets</option>
+                <option value="Drawer Units">Drawer Units</option>
+                <option value="Sink Cabinets">Sink Cabinets</option>
+              </select>
+            </div>
+
+            <div id="viz-cabinet-library-list">
+              <!-- Populated dynamically -->
+            </div>
+          </aside>
+
+          <!-- CENTRE WORKSPACE: Interactive 2D SVG Floor Plan -->
+          <div class="card viz-canvas-card">
+            <div class="viz-canvas-controls">
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-zoom-out" aria-label="Zoom Out">− Zoom</button>
+                <span id="viz-zoom-readout" style="font-size: 0.82rem; font-weight: 600; min-width: 48px; text-align: center;">100%</span>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-zoom-in" aria-label="Zoom In">+ Zoom</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-zoom-reset">Reset View</button>
+              </div>
+              <div style="font-size: 0.78rem; color: var(--text-secondary);">
+                Drag cabinets to move • Snap: 0.05m • Arrow keys nudge
+              </div>
+            </div>
+
+            <div class="viz-svg-viewport" id="viz-svg-viewport">
+              <svg id="kitchen-floorplan-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="2D Kitchen Floor Plan Visualizer">
+                <!-- Rendered dynamically by VisualizerModule -->
+              </svg>
+            </div>
+
+            <!-- Explanatory Architectural Legend -->
+            <div class="viz-legend" aria-label="Floor Plan Legend">
+              <span class="legend-item"><span class="legend-swatch" style="background: #FFFFFF;"></span> Base / Floor Unit</span>
+              <span class="legend-item"><span class="legend-swatch" style="background: #F2F6F3; border-style: dashed;"></span> Wall Upper Unit</span>
+              <span class="legend-item"><span class="legend-swatch" style="background: #E8DDCA;"></span> Tall / Corner Unit</span>
+              <span class="legend-item"><span class="legend-swatch" style="background: #EDF3EF; border-color: #426B52;"></span> Selected</span>
+              <span class="legend-item"><span class="legend-swatch" style="background: #FDF2F0; border-color: #B84A39;"></span> Overlap Warning</span>
+              <span class="legend-item"><span class="legend-swatch" style="background: #8CC4D6; border-color: #3A6B7C;"></span> Window</span>
+            </div>
+          </div>
+
+          <!-- RIGHT SIDEBAR: Selected Cabinet Inspector & Telemetry -->
+          <aside class="card viz-sidebar viz-right-sidebar" id="viz-right-sidebar" aria-label="Cabinet Inspector">
+            <div class="viz-sidebar-title">
+              <span>Selected Unit</span>
+              <span id="insp-cab-id" style="font-size: 0.75rem;">None</span>
+            </div>
+
+            <div id="viz-inspector-content">
+              <div class="empty-state" style="padding: 24px 14px;">
+                <p style="font-size: 0.86rem;">Click any cabinet on the floor plan to inspect coordinates, rotate in 90° increments, or remove it.</p>
+              </div>
+            </div>
+
+            <div class="viz-sidebar-title" style="margin-top: 18px;">
+              <span>Layout Telemetry</span>
+            </div>
+            <div class="inspector-box" style="margin-bottom: 0; font-size: 0.85rem;">
+              <div class="cost-row" style="margin-bottom: 6px;">
+                <span>Placed Cabinets</span>
+                <strong id="tel-placed-count">0</strong>
+              </div>
+              <div class="cost-row" style="margin-bottom: 6px;">
+                <span>Floor Area Used</span>
+                <strong id="tel-area-used">0.00 / 16.20 m²</strong>
+              </div>
+              <div class="cost-row" style="margin-bottom: 6px;">
+                <span>Collision Status</span>
+                <strong id="tel-overlap-count" style="color: var(--accent-primary);">0 Overlaps</strong>
+              </div>
+              <div class="cost-row total" style="font-size: 0.98rem;">
+                <span>Plan Estimate</span>
+                <strong id="tel-total-cost" style="color: var(--accent-primary);">₹0</strong>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         PAGE 5: MY DESIGNS / DESIGN SUMMARY (designs.html)
+         ====================================================================== -->
+    <section id="view-designs" class="page-view" aria-labelledby="designs-heading">
+      <div class="page-header-banner">
+        <div class="container page-header-flex">
+          <div>
+            <span class="eyebrow">Step 04 • Saved Projects &amp; Specification Sheets</span>
+            <h1 id="designs-heading" class="page-title">My Designs</h1>
+            <p class="page-subtitle">Manage saved kitchen plans stored in your browser, reopen layouts for editing, or export printable architectural specification summaries.</p>
+          </div>
+          <button type="button" class="btn btn-primary" data-route="visualizer">+ Create / Edit in Visualizer</button>
+        </div>
+      </div>
+
+      <div class="container designs-layout">
+        <!-- Left Column: Saved Designs Cards -->
+        <div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+            <h2 style="font-size: 1.35rem;">Saved Projects (<span id="designs-total-badge">0</span>)</h2>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-save-current-as-new">Save Current Workspace</button>
+          </div>
+          <div class="saved-projects-list" id="saved-designs-list">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Right Column: Detailed Design Summary Sheet -->
+        <article class="card summary-sheet" id="design-summary-sheet" aria-label="Selected Design Specification Summary">
+          <!-- Populated dynamically -->
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       SHARED FOOTER WITH ACADEMIC & PROJECT DETAILS
+       ======================================================================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="brand-logo" style="margin-bottom: 12px;">
+            <div class="brand-mark">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="12" y1="12" x2="12" y2="21"/></svg>
+            </div>
+            <div class="brand-text">
+              <span class="brand-name">KitchenCraft</span>
+              <span class="brand-tagline">Smart Kitchen Layout Planner</span>
+            </div>
+          </div>
+          <p style="font-size: 0.88rem; color: var(--text-secondary); max-width: 360px; margin-bottom: 14px;">
+            An architectural kitchen spatial planning web application featuring metric room modeling, XML-backed modular cabinet configuration, and interactive 2D SVG layout visualization.
+          </p>
+        </div>
+
+        <div>
+          <h4 style="font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-secondary);">Navigation</h4>
+          <ul class="footer-links">
+            <li><button type="button" data-route="home">Home</button></li>
+            <li><button type="button" data-route="dimensions">Kitchen Dimensions</button></li>
+            <li><button type="button" data-route="cabinets">Cabinet Planner</button></li>
+            <li><button type="button" data-route="visualizer">Layout Visualizer</button></li>
+            <li><button type="button" data-route="designs">My Designs</button></li>
+          </ul>
+        </div>
+
+        <div class="academic-box">
+          <div style="font-weight: 700; color: var(--accent-primary); margin-bottom: 6px; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.06em;">
+            Web Technology Lab (34261107) — Academic Submission
+          </div>
+          <p><strong>Student:</strong> Vatsalya Trivedi &nbsp;|&nbsp; <strong>Enrollment:</strong> BTTC26O1146</p>
+          <p><strong>Institution:</strong> Madhav Institute of Technology &amp; Science, Gwalior (M.P.), India</p>
+          <p><strong>Program:</strong> B.Tech CSE (Section B) • First Year, First Semester</p>
+          <p><strong>Allocated Functionality:</strong> Kitchen Dimensions, Cabinet Arrangement &amp; Layout Visualization</p>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 KitchenCraft – Smart Kitchen Layout Planner. Built with Semantic HTML5, CSS3, Vanilla ES6+ JS, XML &amp; SVG.</span>
+        <span>All designs saved locally in browser storage.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       CUSTOM MODAL DIALOG (Replaces confirm() / prompt() & Shows XML/Report)
+       ======================================================================== -->
+  <div class="modal-backdrop" id="app-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title-text">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="modal-title-text" style="font-size: 1.25rem;">Modal Title</h3>
+        <button type="button" class="btn btn-secondary btn-sm" id="modal-close-btn" aria-label="Close Modal">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body-content"></div>
+      <div class="modal-footer" id="modal-footer-actions"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container (Replaces alert()) -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <!-- ========================================================================
+       MODULAR JAVASCRIPT ARCHITECTURE (ES6+)
+       Modules:
+       1. StorageModule      (js/storage.js)
+       2. XMLCabinetLoader   (js/xml-loader.js)
+       3. UIFeedbackModule   (Toasts & Modals)
+       4. DimensionsModule   (js/dimensions.js)
+       5. CabinetsModule     (js/cabinets.js)
+       6. VisualizerModule   (js/visualizer.js)
+       7. DesignsModule      (js/designs.js)
+       8. AppRouter          (js/main.js)
+       ======================================================================== -->
+  <script>
+    "use strict";
+
+    /* ==========================================================================
+       MODULE 1: StorageModule (js/storage.js)
+       Handles LocalStorage persistence for dimensions, selections, layout, and saved designs.
+       ========================================================================== */
+    const StorageModule = (() => {
+      const KEYS = {
+        DIMENSIONS: "kitchencraft_dimensions_v1",
+        SELECTED_CABINETS: "kitchencraft_selected_cabinets_v1",
+        LAYOUT_ITEMS: "kitchencraft_layout_items_v1",
+        SAVED_DESIGNS: "kitchencraft_saved_designs_v1"
+      };
+
+      const DEFAULT_DIMENSIONS = {
+        name: "Main Modular Kitchen",
+        shape: "rectangular",
+        length: 4.5,
+        width: 3.6,
+        ceiling: 2.8,
+        doorWidth: 0.9,
+        windowWidth: 1.5
+      };
+
+      function safeRead(key, fallback) {
+        try {
+          const raw = window.localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (err) {
+          console.warn("Storage read error:", err);
+          return fallback;
+        }
+      }
+
+      function safeWrite(key, value) {
+        try {
+          window.localStorage.setItem(key, JSON.stringify(value));
+          return true;
+        } catch (err) {
+          console.warn("Storage write error:", err);
+          return false;
+        }
+      }
+
+      function getDimensions() {
+        return { ...DEFAULT_DIMENSIONS, ...safeRead(KEYS.DIMENSIONS, {}) };
+      }
+
+      function saveDimensions(dims) {
+        return safeWrite(KEYS.DIMENSIONS, dims);
+      }
+
+      function getSelectedCabinets() {
+        return safeRead(KEYS.SELECTED_CABINETS, [
+          { cabinetId: "C010", quantity: 1 },
+          { cabinetId: "C001", quantity: 2 },
+          { cabinetId: "C009", quantity: 1 },
+          { cabinetId: "C003", quantity: 2 },
+          { cabinetId: "C005", quantity: 1 }
+        ]);
+      }
+
+      function saveSelectedCabinets(list) {
+        return safeWrite(KEYS.SELECTED_CABINETS, list);
+      }
+
+      function getLayoutItems() {
+        return safeRead(KEYS.LAYOUT_ITEMS, [
+          { uid: "inst_1", cabinetId: "C005", x: 0.0, y: 0.0, rotation: 0 },
+          { uid: "inst_2", cabinetId: "C010", x: 0.6, y: 0.0, rotation: 0 },
+          { uid: "inst_3", cabinetId: "C009", x: 1.4, y: 0.0, rotation: 0 },
+          { uid: "inst_4", cabinetId: "C001", x: 2.0, y: 0.0, rotation: 0 },
+          { uid: "inst_5", cabinetId: "C003", x: 1.4, y: 0.0, rotation: 0 },
+          { uid: "inst_6", cabinetId: "C003", x: 2.0, y: 0.0, rotation: 0 }
+        ]);
+      }
+
+      function saveLayoutItems(items) {
+        return safeWrite(KEYS.LAYOUT_ITEMS, items);
+      }
+
+      function getSavedDesigns() {
+        const existing = safeRead(KEYS.SAVED_DESIGNS, null);
+        if (existing && Array.isArray(existing) && existing.length > 0) {
+          return existing;
+        }
+        // Seed initial sample design on first launch
+        const seed = [
+          {
+            id: "design_seed_1",
+            name: "Main Modular Kitchen",
+            savedAt: new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }),
+            dimensions: { ...DEFAULT_DIMENSIONS },
+            selectedCabinets: getSelectedCabinets(),
+            layoutItems: getLayoutItems()
+          }
+        ];
+        safeWrite(KEYS.SAVED_DESIGNS, seed);
+        return seed;
+      }
+
+      function saveDesignsList(designs) {
+        return safeWrite(KEYS.SAVED_DESIGNS, designs);
+      }
+
+      return {
+        DEFAULT_DIMENSIONS,
+        getDimensions,
+        saveDimensions,
+        getSelectedCabinets,
+        saveSelectedCabinets,
+        getLayoutItems,
+        saveLayoutItems,
+        getSavedDesigns,
+        saveDesignsList
+      };
+    })();
+
+    /* ==========================================================================
+       MODULE 2: XMLCabinetLoader (js/xml-loader.js)
+       Uses Fetch API + DOMParser to load and parse cabinet-data.xml
+       ========================================================================== */
+    const XMLCabinetLoader = (() => {
+      let catalogCache = [];
+      let rawXmlText = "";
+
+      async function loadCatalog() {
+        try {
+          const embeddedEl = document.getElementById("embedded-cabinet-xml");
+          rawXmlText = embeddedEl ? embeddedEl.textContent.trim() : "";
+
+          // Create an in-memory Blob URL so Fetch API genuinely executes over HTTP/sandbox
+          const xmlBlob = new Blob([rawXmlText], { type: "application/xml" });
+          const blobUrl = URL.createObjectURL(xmlBlob);
+
+          const response = await fetch(blobUrl);
+          if (!response.ok) {
+            throw new Error(`HTTP error loading XML: ${response.status}`);
+          }
+          const xmlString = await response.text();
+          URL.revokeObjectURL(blobUrl);
+
+          const parser = new DOMParser();
+          const xmlDoc = parser.parseFromString(xmlString, "application/xml");
+
+          const parserError = xmlDoc.querySelector("parsererror");
+          if (parserError) {
+            throw new Error("Malformed XML structure detected in cabinet-data.xml");
+          }
+
+          const cabinetNodes = xmlDoc.querySelectorAll("cabinetCollection > cabinet");
+          catalogCache = Array.from(cabinetNodes).map((node) => ({
+            id: node.querySelector("id")?.textContent.trim() || "",
+            name: node.querySelector("name")?.textContent.trim() || "Unnamed Cabinet",
+            category: node.querySelector("category")?.textContent.trim() || "Base Cabinets",
+            width: parseFloat(node.querySelector("width")?.textContent) || 0.6,
+            height: parseFloat(node.querySelector("height")?.textContent) || 0.85,
+            depth: parseFloat(node.querySelector("depth")?.textContent) || 0.6,
+            price: parseFloat(node.querySelector("price")?.textContent) || 0,
+            description: node.querySelector("description")?.textContent.trim() || ""
+          }));
+
+          return catalogCache;
+        } catch (error) {
+          console.error("XMLCabinetLoader failed:", error);
+          throw error;
+        }
+      }
+
+      function getAll() {
+        return catalogCache;
+      }
+
+      function getById(id) {
+        return catalogCache.find((item) => item.id === id) || null;
+      }
+
+      function getRawXML() {
+        return rawXmlText;
+      }
+
+      return {
+        loadCatalog,
+        getAll,
+        getById,
+        getRawXML
+      };
+    })();
+
+    /* ==========================================================================
+       MODULE 3: UIFeedbackModule
+       Custom Toast notifications & Modal dialogs (Zero alert() / confirm() calls)
+       ========================================================================== */
+    const UIFeedbackModule = (() => {
+      function showToast(message, type = "success") {
+        const container = document.getElementById("toast-container");
+        if (!container) return;
+
+        const toast = document.createElement("div");
+        toast.className = `toast-msg ${type}`;
+        toast.textContent = message;
+        container.appendChild(toast);
+
+        setTimeout(() => {
+          toast.style.opacity = "0";
+          toast.style.transform = "translateY(8px)";
+          toast.style.transition = "all 0.22s ease";
+          setTimeout(() => toast.remove(), 240);
+        }, 3200);
+      }
+
+      function openModal({ title, bodyHTML, footerButtons = [] }) {
+        const backdrop = document.getElementById("app-modal-backdrop");
+        const titleEl = document.getElementById("modal-title-text");
+        const bodyEl = document.getElementById("modal-body-content");
+        const footerEl = document.getElementById("modal-footer-actions");
+
+        titleEl.textContent = title;
+        bodyEl.innerHTML = bodyHTML;
+        footerEl.innerHTML = "";
+
+        footerButtons.forEach((btnCfg) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = btnCfg.className || "btn btn-secondary btn-sm";
+          btn.textContent = btnCfg.label;
+          btn.addEventListener("click", () => {
+            if (btnCfg.onClick) btnCfg.onClick();
+            if (btnCfg.closeOnClick !== false) closeModal();
+          });
+          footerEl.appendChild(btn);
+        });
+
+        backdrop.classList.add("open");
+      }
+
+      function closeModal() {
+        const backdrop = document.getElementById("app-modal-backdrop");
+        backdrop.classList.remove("open");
+      }
+
+      function init() {
+        document.getElementById("modal-close-btn")?.addEventListener("click", closeModal);
+        document.getElementById("app-modal-backdrop")?.addEventListener("click", (e) => {
+          if (e.target.id === "app-modal-backdrop") closeModal();
+        });
+      }
+
+      return {
+        init,
+        showToast,
+        openModal,
+        closeModal
+      };
+    })();
+
+    /* ==========================================================================
+       MODULE 4: DimensionsModule (js/dimensions.js)
+       Form validation, area/perimeter math, and top-view room SVG preview
+       ========================================================================== */
+    const DimensionsModule = (() => {
+      function calculateMetrics(dims) {
+        const L = Number(dims.length) || 0;
+        const W = Number(dims.width) || 0;
+        const H = Number(dims.ceiling) || 0;
+
+        if (dims.shape === "l-shaped") {
+          // Experimental L-shape: 35% inner corner cutout
+          const cutL = +(L * 0.4).toFixed(2);
+          const cutW = +(W * 0.4).toFixed(2);
+          const area = +(L * W - cutL * cutW).toFixed(2);
+          const perimeter = +(2 * (L + W)).toFixed(2);
+          const volume = +(area * H).toFixed(2);
+          return { area, perimeter, volume, cutL, cutW };
+        }
+
+        const area = +(L * W).toFixed(2);
+        const perimeter = +(2 * (L + W)).toFixed(2);
+        const volume = +(area * H).toFixed(2);
+        return { area, perimeter, volume, cutL: 0, cutW: 0 };
+      }
+
+      function validateFormValues(raw) {
+        const errors = {};
+        if (!raw.name || raw.name.trim().length < 2 || raw.name.trim().length > 60) {
+          errors.name = "Please enter a valid project name (2–60 characters).";
+        }
+        if (isNaN(raw.length) || raw.length < 2.0 || raw.length > 15.0) {
+          errors.length = "Length must be between 2.00m and 15.00m.";
+        }
+        if (isNaN(raw.width) || raw.width < 2.0 || raw.width > 15.0) {
+          errors.width = "Width must be between 2.00m and 15.00m.";
+        }
+        if (isNaN(raw.ceiling) || raw.ceiling < 2.1 || raw.ceiling > 5.0) {
+          errors.ceiling = "Ceiling height must be between 2.10m and 5.00m.";
+        }
+        if (isNaN(raw.doorWidth) || raw.doorWidth < 0.6 || raw.doorWidth > 2.0 || raw.doorWidth >= raw.length - 0.3) {
+          errors.doorWidth = "Door width must be 0.60m–2.00m and fit inside the wall.";
+        }
+        if (isNaN(raw.windowWidth) || raw.windowWidth < 0 || raw.windowWidth > 4.0 || raw.windowWidth >= raw.length - 0.3) {
+          errors.windowWidth = "Window width must be 0.00m–4.00m and fit inside the wall.";
+        }
+        return errors;
+      }
+
+      function renderRoomPreviewSVG(dims) {
+        const container = document.getElementById("dimensions-svg-container");
+        if (!container) return;
+
+        const L = Math.max(2, Math.min(15, Number(dims.length) || 4.5));
+        const W = Math.max(2, Math.min(15, Number(dims.width) || 3.6));
+        const doorW = Math.min(L - 0.4, Math.max(0.6, Number(dims.doorWidth) || 0.9));
+        const winW = Math.min(L - 0.4, Math.max(0, Number(dims.windowWidth) || 1.5));
+
+        const maxBoxW = 380;
+        const maxBoxH = 210;
+        const scale = Math.min(maxBoxW / L, maxBoxH / W);
+
+        const roomPxW = L * scale;
+        const roomPxH = W * scale;
+        const pad = 42;
+        const svgW = roomPxW + pad * 2;
+        const svgH = roomPxH + pad * 2;
+
+        let roomShapeMarkup = "";
+        if (dims.shape === "l-shaped") {
+          const cutW = roomPxW * 0.4;
+          const cutH = roomPxH * 0.4;
+          const pts = [
+            `${pad},${pad}`,
+            `${pad + roomPxW},${pad}`,
+            `${pad + roomPxW},${pad + roomPxH - cutH}`,
+            `${pad + roomPxW - cutW},${pad + roomPxH - cutH}`,
+            `${pad + roomPxW - cutW},${pad + roomPxH}`,
+            `${pad},${pad + roomPxH}`
+          ].join(" ");
+          roomShapeMarkup = `<polygon points="${pts}" fill="#FFFFFF" stroke="#252724" stroke-width="4" />`;
+        } else {
+          roomShapeMarkup = `<rect x="${pad}" y="${pad}" width="${roomPxW}" height="${roomPxH}" fill="#FFFFFF" stroke="#252724" stroke-width="4" />`;
+        }
+
+        // Window on North wall
+        const winPx = winW * scale;
+        const winX = pad + (roomPxW - winPx) / 2;
+        const winMarkup = winW > 0
+          ? `<rect x="${winX}" y="${pad - 3}" width="${winPx}" height="6" fill="#8CC4D6" stroke="#3A6B7C" stroke-width="1.5" />
+             <text x="${winX + winPx / 2}" y="${pad - 10}" font-size="10" fill="#3A6B7C" text-anchor="middle" font-weight="600">Window (${winW.toFixed(2)}m)</text>`
+          : "";
+
+        // Door on South wall (left side)
+        const doorPx = doorW * scale;
+        const doorX = pad + 14;
+        const doorY = pad + roomPxH;
+        const doorMarkup = `
+          <line x1="${doorX}" y1="${doorY}" x2="${doorX + doorPx}" y2="${doorY}" stroke="#FFFFFF" stroke-width="5" />
+          <line x1="${doorX}" y1="${doorY}" x2="${doorX}" y2="${doorY - doorPx}" stroke="#426B52" stroke-width="2" />
+          <path d="M ${doorX} ${doorY - doorPx} A ${doorPx} ${doorPx} 0 0 1 ${doorX + doorPx} ${doorY}" fill="none" stroke="#426B52" stroke-width="1.2" stroke-dasharray="3 3" />
+          <text x="${doorX + doorPx / 2}" y="${doorY + 15}" font-size="10" fill="#426B52" text-anchor="middle" font-weight="600">Door (${doorW.toFixed(2)}m)</text>
+        `;
+
+        container.innerHTML = `
+          <svg width="${svgW}" height="${svgH}" viewBox="0 0 ${svgW} ${svgH}" role="img" aria-label="Top view kitchen diagram">
+            <defs>
+              <pattern id="dimPreviewGrid" width="${scale}" height="${scale}" patternUnits="userSpaceOnUse" x="${pad}" y="${pad}">
+                <path d="M ${scale} 0 L 0 0 0 ${scale}" fill="none" stroke="#ECEAE2" stroke-width="1" />
+              </pattern>
+            </defs>
+            ${roomShapeMarkup}
+            <rect x="${pad}" y="${pad}" width="${roomPxW}" height="${roomPxH}" fill="url(#dimPreviewGrid)" pointer-events="none" opacity="0.65" />
+            ${winMarkup}
+            ${doorMarkup}
+            <!-- Outer dimension annotations -->
+            <text x="${pad + roomPxW / 2}" y="${pad - 24}" font-size="11" fill="#252724" text-anchor="middle" font-weight="600">Length: ${L.toFixed(2)} m</text>
+            <text x="${pad - 14}" y="${pad + roomPxH / 2}" font-size="11" fill="#252724" text-anchor="middle" font-weight="600" transform="rotate(-90, ${pad - 14}, ${pad + roomPxH / 2})">Width: ${W.toFixed(2)} m</text>
+          </svg>
+        `;
+      }
+
+      function updateLiveUI(dims) {
+        const metrics = calculateMetrics(dims);
+        document.getElementById("calc-area").textContent = `${metrics.area.toFixed(2)} m²`;
+        document.getElementById("calc-perimeter").textContent = `${metrics.perimeter.toFixed(2)} m`;
+        document.getElementById("calc-ceiling").textContent = `${Number(dims.ceiling).toFixed(2)} m`;
+        document.getElementById("calc-volume").textContent = `${metrics.volume.toFixed(2)} m³`;
+
+        const shapeNames = {
+          "rectangular": "Rectangular",
+          "square": "Square",
+          "l-shaped": "L-Shaped (Experimental)"
+        };
+        document.getElementById("dim-shape-badge").textContent = shapeNames[dims.shape] || "Rectangular";
+        renderRoomPreviewSVG(dims);
+      }
+
+      function populateFormFromStorage() {
+        const saved = StorageModule.getDimensions();
+        document.getElementById("dim-kitchen-name").value = saved.name;
+        document.getElementById("dim-length").value = saved.length;
+        document.getElementById("dim-width").value = saved.width;
+        document.getElementById("dim-ceiling").value = saved.ceiling;
+        document.getElementById("dim-door").value = saved.doorWidth;
+        document.getElementById("dim-window").value = saved.windowWidth;
+        document.getElementById("dim-shape").value = saved.shape;
+
+        document.querySelectorAll(".shape-option").forEach((opt) => {
+          const active = opt.dataset.shape === saved.shape;
+          opt.classList.toggle("selected", active);
+          opt.setAttribute("aria-checked", active ? "true" : "false");
+        });
+
+        document.getElementById("saved-dim-readout").textContent =
+          `${saved.name} — ${Number(saved.length).toFixed(2)}m × ${Number(saved.width).toFixed(2)}m (${saved.shape})`;
+        updateLiveUI(saved);
+      }
+
+      function readFormRaw() {
+        const shape = document.getElementById("dim-shape").value;
+        const length = parseFloat(document.getElementById("dim-length").value);
+        let width = parseFloat(document.getElementById("dim-width").value);
+        if (shape === "square" && !isNaN(length)) {
+          width = length;
+          document.getElementById("dim-width").value = length.toFixed(2);
+        }
+        return {
+          name: document.getElementById("dim-kitchen-name").value.trim(),
+          shape,
+          length,
+          width,
+          ceiling: parseFloat(document.getElementById("dim-ceiling").value),
+          doorWidth: parseFloat(document.getElementById("dim-door").value),
+          windowWidth: parseFloat(document.getElementById("dim-window").value)
+        };
+      }
+
+      function displayValidationErrors(errors) {
+        const map = {
+          name: ["dim-kitchen-name", "err-kitchen-name"],
+          length: ["dim-length", "err-length"],
+          width: ["dim-width", "err-width"],
+          ceiling: ["dim-ceiling", "err-ceiling"],
+          doorWidth: ["dim-door", "err-door"],
+          windowWidth: ["dim-window", "err-window"]
+        };
+
+        Object.entries(map).forEach(([key, [inputId, errId]]) => {
+          const inputEl = document.getElementById(inputId);
+          const errEl = document.getElementById(errId);
+          if (errors[key]) {
+            inputEl.classList.add("is-invalid");
+            errEl.textContent = errors[key];
+            errEl.classList.add("visible");
+          } else {
+            inputEl.classList.remove("is-invalid");
+            errEl.classList.remove("visible");
+          }
+        });
+      }
+
+      function handleSave(navigateToCabinets = false) {
+        const raw = readFormRaw();
+        const errors = validateFormValues(raw);
+        displayValidationErrors(errors);
+
+        if (Object.keys(errors).length > 0) {
+          UIFeedbackModule.showToast("Please fix the highlighted room measurement errors.", "error");
+          return false;
+        }
+
+        StorageModule.saveDimensions(raw);
+        document.getElementById("saved-dim-readout").textContent =
+          `${raw.name} — ${raw.length.toFixed(2)}m × ${raw.width.toFixed(2)}m (${raw.shape})`;
+        updateLiveUI(raw);
+        AppRouter.syncGlobalBadges();
+        UIFeedbackModule.showToast("Kitchen dimensions saved successfully!", "success");
+
+        if (navigateToCabinets) {
+          AppRouter.navigate("cabinets");
+        }
+        return true;
+      }
+
+      function init() {
+        populateFormFromStorage();
+
+        // Shape selection cards
+        document.querySelectorAll(".shape-option").forEach((option) => {
+          option.addEventListener("click", () => {
+            const shape = option.dataset.shape;
+            document.getElementById("dim-shape").value = shape;
+            document.querySelectorAll(".shape-option").forEach((o) => {
+              const sel = o === option;
+              o.classList.toggle("selected", sel);
+              o.setAttribute("aria-checked", sel ? "true" : "false");
+            });
+            const raw = readFormRaw();
+            updateLiveUI(raw);
+          });
+        });
+
+        // Live calculation on input change
+        ["dim-kitchen-name", "dim-length", "dim-width", "dim-ceiling", "dim-door", "dim-window"].forEach((id) => {
+          document.getElementById(id)?.addEventListener("input", () => {
+            const raw = readFormRaw();
+            const errors = validateFormValues(raw);
+            displayValidationErrors(errors);
+            if (!errors.length && !errors.width) {
+              updateLiveUI(raw);
+            }
+          });
+        });
+
+        document.getElementById("dimensions-form")?.addEventListener("submit", (e) => {
+          e.preventDefault();
+          handleSave(false);
+        });
+
+        document.getElementById("btn-save-continue-cabinets")?.addEventListener("click", () => {
+          handleSave(true);
+        });
+
+        document.getElementById("btn-reset-dimensions")?.addEventListener("click", () => {
+          StorageModule.saveDimensions(StorageModule.DEFAULT_DIMENSIONS);
+          populateFormFromStorage();
+          displayValidationErrors({});
+          AppRouter.syncGlobalBadges();
+          UIFeedbackModule.showToast("Dimensions reset to standard defaults.", "warning");
+        });
+      }
+
+      return {
+        init,
+        calculateMetrics,
+        populateFormFromStorage
+      };
+    })();
+
+    /* ==========================================================================
+       MODULE 5: CabinetsModule (js/cabinets.js)
+       Catalog filtering, search, SVG elevation thumbnails & selected list management
+       ========================================================================== */
+    const CabinetsModule = (() => {
+      let currentCategory = "All";
+      let currentSearch = "";
+      let currentSort = "default";
+
+      function formatINR(amount) {
+        return "₹" + Number(amount).toLocaleString("en-IN");
+      }
+
+      function generateCabinetElevationSVG(cab) {
+        const w = Math.round(cab.width * 115);
+        const h = Math.min(115, Math.round(cab.height * 54));
+        const x = (160 - w) / 2;
+        const y = (126 - h) / 2;
+
+        let innerDetails = "";
+        if (cab.category === "Drawer Units") {
+          const rowH = h / 3;
+          innerDetails = `
+            <line x1="${x}" y1="${y + rowH}" x2="${x + w}" y2="${y + rowH}" stroke="#252724" stroke-width="1.5"/>
+            <line x1="${x}" y1="${y + rowH * 2}" x2="${x + w}" y2="${y + rowH * 2}" stroke="#252724" stroke-width="1.5"/>
+            <line x1="${x + w / 2 - 12}" y1="${y + rowH * 0.5}" x2="${x + w / 2 + 12}" y2="${y + rowH * 0.5}" stroke="#426B52" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="${x + w / 2 - 12}" y1="${y + rowH * 1.5}" x2="${x + w / 2 + 12}" y2="${y + rowH * 1.5}" stroke="#426B52" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="${x + w / 2 - 12}" y1="${y + rowH * 2.5}" x2="${x + w / 2 + 12}" y2="${y + rowH * 2.5}" stroke="#426B52" stroke-width="2.5" stroke-linecap="round"/>
+          `;
+        } else if (cab.category === "Sink Cabinets") {
+          innerDetails = `
+            <rect x="${x + 10}" y="${y - 6}" width="${w - 20}" height="6" rx="2" fill="#8CC4D6" stroke="#3A6B7C" stroke-width="1.2"/>
+            <path d="M ${x + w / 2} ${y - 6} L ${x + w / 2} ${y - 16} Q ${x + w / 2} ${y - 20} ${x + w / 2 + 8} ${y - 16}" fill="none" stroke="#252724" stroke-width="2"/>
+            <line x1="${x + w / 2}" y1="${y}" x2="${x + w / 2}" y2="${y + h}" stroke="#252724" stroke-width="1.5"/>
+          `;
+        } else if (cab.category === "Wall Cabinets") {
+          innerDetails = `
+            <line x1="${x + w / 2}" y1="${y}" x2="${x + w / 2}" y2="${y + h}" stroke="#252724" stroke-width="1.5"/>
+            <rect x="${x + 6}" y="${y + 6}" width="${w / 2 - 10}" height="${h - 12}" fill="#EDF3EF" stroke="#A8BBA5" stroke-width="1"/>
+            <rect x="${x + w / 2 + 4}" y="${y + 6}" width="${w / 2 - 10}" height="${h - 12}" fill="#EDF3EF" stroke="#A8BBA5" stroke-width="1"/>
+          `;
+        } else if (cab.category === "Tall Cabinets") {
+          innerDetails = `
+            <line x1="${x}" y1="${y + h * 0.35}" x2="${x + w}" y2="${y + h * 0.35}" stroke="#252724" stroke-width="1.5"/>
+            <line x1="${x}" y1="${y + h * 0.68}" x2="${x + w}" y2="${y + h * 0.68}" stroke="#252724" stroke-width="1.5"/>
+            <rect x="${x + 8}" y="${y + h * 0.4}" width="${w - 16}" height="${h * 0.23}" rx="2" fill="#252724" opacity="0.85"/>
+          `;
+        } else if (cab.category === "Corner Cabinets") {
+          innerDetails = `
+            <polygon points="${x},${y} ${x + w},${y} ${x + w * 0.72},${y + h} ${x},${y + h}" fill="#E8DDCA" stroke="#252724" stroke-width="1.5"/>
+            <line x1="${x + w * 0.45}" y1="${y}" x2="${x + w * 0.45}" y2="${y + h}" stroke="#252724" stroke-width="1.5"/>
+          `;
+        } else {
+          // Base Cabinets
+          innerDetails = cab.width >= 0.8
+            ? `<line x1="${x + w / 2}" y1="${y}" x2="${x + w / 2}" y2="${y + h}" stroke="#252724" stroke-width="1.5"/>
+               <line x1="${x + w / 2 - 6}" y1="${y + 10}" x2="${x + w / 2 - 6}" y2="${y + 24}" stroke="#426B52" stroke-width="2.5" stroke-linecap="round"/>
+               <line x1="${x + w / 2 + 6}" y1="${y + 10}" x2="${x + w / 2 + 6}" y2="${y + 24}" stroke="#426B52" stroke-width="2.5" stroke-linecap="round"/>`
+            : `<line x1="${x + w - 10}" y1="${y + 10}" x2="${x + w - 10}" y2="${y + 24}" stroke="#426B52" stroke-width="2.5" stroke-linecap="round"/>`;
+        }
+
+        return `
+          <svg width="160" height="126" viewBox="0 0 160 126" aria-hidden="true">
+            <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#FFFFFF" stroke="#252724" stroke-width="2"/>
+            ${innerDetails}
+            <text x="80" y="122" font-size="9.5" fill="#777B75" text-anchor="middle" font-weight="600">${cab.width.toFixed(2)}m × ${cab.height.toFixed(2)}m</text>
+          </svg>
+        `;
+      }
+
+      function addCabinet(cabinetId, delta = 1) {
+        const selected = StorageModule.getSelectedCabinets();
+        const existing = selected.find((item) => item.cabinetId === cabinetId);
+        if (existing) {
+          existing.quantity = Math.max(0, existing.quantity + delta);
+        } else if (delta > 0) {
+          selected.push({ cabinetId, quantity: delta });
+        }
+
+        const cleaned = selected.filter((item) => item.quantity > 0);
+        StorageModule.saveSelectedCabinets(cleaned);
+        renderCatalog();
+        renderSelectedPanel();
+        AppRouter.syncGlobalBadges();
+      }
+
+      function removeCabinet(cabinetId) {
+        const cleaned = StorageModule.getSelectedCabinets().filter((item) => item.cabinetId !== cabinetId);
+        StorageModule.saveSelectedCabinets(cleaned);
+        renderCatalog();
+        renderSelectedPanel();
+        AppRouter.syncGlobalBadges();
+        UIFeedbackModule.showToast("Cabinet removed from selection.", "warning");
+      }
+
+      function renderCatalog() {
+        const grid = document.getElementById("cabinet-catalog-grid");
+        if (!grid) return;
+
+        let items = [...XMLCabinetLoader.getAll()];
+        if (currentCategory !== "All") {
+          items = items.filter((c) => c.category === currentCategory);
+        }
+        if (currentSearch.trim() !== "") {
+          const q = currentSearch.trim().toLowerCase();
+          items = items.filter(
+            (c) =>
+              c.name.toLowerCase().includes(q) ||
+              c.description.toLowerCase().includes(q) ||
+              c.id.toLowerCase().includes(q)
+          );
+        }
+
+        if (currentSort === "price-asc") items.sort((a, b) => a.price - b.price);
+        if (currentSort === "price-desc") items.sort((a, b) => b.price - a.price);
+        if (currentSort === "width-asc") items.sort((a, b) => a.width - b.width);
+
+        document.getElementById("cabinet-result-count").textContent = `${items.length} module${items.length === 1 ? "" : "s"} shown`;
+
+        if (items.length === 0) {
+          grid.innerHTML = `
+            <div class="empty-state" style="grid-column: 1 / -1;">
+              <h4>No matching cabinets found</h4>
+              <p style="font-size: 0.9rem; margin-top: 6px;">Try clearing your search filter or selecting a different cabinet category.</p>
+            </div>
+          `;
+          return;
+        }
+
+        const selected = StorageModule.getSelectedCabinets();
+        grid.innerHTML = items
+          .map((cab) => {
+            const inSel = selected.find((s) => s.cabinetId === cab.id);
+            const qtyBadge = inSel ? ` (${inSel.quantity} in plan)` : "";
+            return `
+              <article class="card cabinet-card">
+                <div class="cabinet-illustration">
+                  <span class="cabinet-id-tag">${cab.id}</span>
+                  <span class="cabinet-cat-tag">${cab.category}</span>
+                  ${generateCabinetElevationSVG(cab)}
+                </div>
+                <div class="cabinet-body">
+                  <div>
+                    <h3 class="cabinet-title">${cab.name}</h3>
+                    <p class="cabinet-desc">${cab.description}</p>
+                  </div>
+                  <div>
+                    <div class="cabinet-specs-row">
+                      <span>W: <strong>${cab.width.toFixed(2)}m</strong></span>
+                      <span>H: <strong>${cab.height.toFixed(2)}m</strong></span>
+                      <span>D: <strong>${cab.depth.toFixed(2)}m</strong></span>
+                    </div>
+                    <div class="cabinet-footer-row">
+                      <span class="cabinet-price">${formatINR(cab.price)}</span>
+                      <button type="button" class="btn btn-primary btn-sm add-cab-btn" data-id="${cab.id}">
+                        + Add${qtyBadge}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+
+        grid.querySelectorAll(".add-cab-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.dataset.id;
+            const cab = XMLCabinetLoader.getById(id);
+            addCabinet(id, 1);
+            UIFeedbackModule.showToast(`Added "${cab?.name}" to your selection.`, "success");
+          });
+        });
+      }
+
+      function renderSelectedPanel() {
+        const listEl = document.getElementById("selected-cabinets-list");
+        if (!listEl) return;
+
+        const selected = StorageModule.getSelectedCabinets();
+        const dims = StorageModule.getDimensions();
+        const metrics = DimensionsModule.calculateMetrics(dims);
+
+        document.getElementById("cab-room-context").textContent =
+          `Room: ${dims.name} (${Number(dims.length).toFixed(2)}m × ${Number(dims.width).toFixed(2)}m = ${metrics.area.toFixed(2)} m²)`;
+
+        if (selected.length === 0) {
+          listEl.innerHTML = `
+            <div class="empty-state">
+              <p style="font-size: 0.88rem;">No cabinets selected yet. Click <strong>+ Add</strong> on any module to build your kitchen list.</p>
+            </div>
+          `;
+          document.getElementById("sel-total-units").textContent = "0";
+          document.getElementById("sel-footprint-area").textContent = "0.00 m² (0%)";
+          document.getElementById("sel-total-price").textContent = "₹0";
+          return;
+        }
+
+        let totalUnits = 0;
+        let totalPrice = 0;
+        let footprintArea = 0;
+
+        listEl.innerHTML = selected
+          .map((item) => {
+            const cab = XMLCabinetLoader.getById(item.cabinetId);
+            if (!cab) return "";
+            const subPrice = cab.price * item.quantity;
+            totalUnits += item.quantity;
+            totalPrice += subPrice;
+            if (cab.category !== "Wall Cabinets") {
+              footprintArea += cab.width * cab.depth * item.quantity;
+            }
+
+            return `
+              <div class="selected-item">
+                <div class="selected-item-top">
+                  <div>
+                    <div style="font-weight: 600; font-size: 0.88rem;">${cab.name}</div>
+                    <div style="font-size: 0.76rem; color: var(--text-secondary);">${cab.width.toFixed(2)}m × ${cab.depth.toFixed(2)}m • ${cab.category}</div>
+                  </div>
+                  <button type="button" class="qty-btn remove-sel-btn" data-id="${cab.id}" title="Remove item" aria-label="Remove ${cab.name}">✕</button>
+                </div>
+                <div class="selected-item-bottom">
+                  <div class="qty-stepper">
+                    <button type="button" class="qty-btn dec-qty-btn" data-id="${cab.id}" aria-label="Decrease quantity">−</button>
+                    <span class="qty-val">${item.quantity}</span>
+                    <button type="button" class="qty-btn inc-qty-btn" data-id="${cab.id}" aria-label="Increase quantity">+</button>
+                  </div>
+                  <strong style="font-size: 0.9rem; color: var(--accent-primary);">${formatINR(subPrice)}</strong>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        const pct = metrics.area > 0 ? Math.min(100, Math.round((footprintArea / metrics.area) * 100)) : 0;
+        document.getElementById("sel-total-units").textContent = String(totalUnits);
+        document.getElementById("sel-footprint-area").textContent = `${footprintArea.toFixed(2)} m² (${pct}%)`;
+        document.getElementById("sel-total-price").textContent = formatINR(totalPrice);
+
+        listEl.querySelectorAll(".dec-qty-btn").forEach((btn) =>
+          btn.addEventListener("click", () => addCabinet(btn.dataset.id, -1))
+        );
+        listEl.querySelectorAll(".inc-qty-btn").forEach((btn) =>
+          btn.addEventListener("click", () => addCabinet(btn.dataset.id, 1))
+        );
+        listEl.querySelectorAll(".remove-sel-btn").forEach((btn) =>
+          btn.addEventListener("click", () => removeCabinet(btn.dataset.id))
+        );
+      }
+
+      function init() {
+        document.getElementById("xml-status-banner").textContent =
+          `✓ Loaded ${XMLCabinetLoader.getAll().length} structured modules from cabinet-data.xml via DOMParser`;
+
+        renderCatalog();
+        renderSelectedPanel();
+
+        // Category pills
+        document.querySelectorAll("#cabinet-category-filters .cat-pill").forEach((pill) => {
+          pill.addEventListener("click", () => {
+            currentCategory = pill.dataset.category;
+            document.querySelectorAll("#cabinet-category-filters .cat-pill").forEach((p) =>
+              p.classList.toggle("active", p === pill)
+            );
+            renderCatalog();
+          });
+        });
+
+        // Search input
+        document.getElementById("cabinet-search-input")?.addEventListener("input", (e) => {
+          currentSearch = e.target.value;
+          renderCatalog();
+        });
+
+        // Sort dropdown
+        document.getElementById("cabinet-sort-select")?.addEventListener("change", (e) => {
+          currentSort = e.target.value;
+          renderCatalog();
+        });
+
+        // Clear selected button
+        document.getElementById("btn-clear-selected-cabinets")?.addEventListener("click", () => {
+          if (StorageModule.getSelectedCabinets().length === 0) return;
+          UIFeedbackModule.openModal({
+            title: "Clear Selected Cabinets?",
+            bodyHTML: "<p>This will remove all cabinets from your current selection list. You can re-add them anytime.</p>",
+            footerButtons: [
+              { label: "Cancel", className: "btn btn-secondary btn-sm" },
+              {
+                label: "Clear All",
+                className: "btn btn-danger btn-sm",
+                onClick: () => {
+                  StorageModule.saveSelectedCabinets([]);
+                  renderCatalog();
+                  renderSelectedPanel();
+                  AppRouter.syncGlobalBadges();
+                  UIFeedbackModule.showToast("Selected cabinet list cleared.", "warning");
+                }
+              }
+            ]
+          });
+        });
+
+        // Save selection button
+        document.getElementById("btn-save-cabinet-selection")?.addEventListener("click", () => {
+          StorageModule.saveSelectedCabinets(StorageModule.getSelectedCabinets());
+          UIFeedbackModule.showToast("Cabinet selection saved to LocalStorage.", "success");
+        });
+      }
+
+      return {
+        init,
+        renderCatalog,
+        renderSelectedPanel,
+        formatINR
+      };
+    })();
+
+    /* ==========================================================================
+       MODULE 6: VisualizerModule (js/visualizer.js)
+       Interactive 2D SVG CAD Floor Plan with Drag, Snap, Rotate, Boundary & Overlap Engine
+       ========================================================================== */
+    const VisualizerModule = (() => {
+      const SCALE = 100; // 1 meter = 100 SVG units
+      const PAD = 75;    // Outer architectural margin
+      const SNAP = 0.05; // 5cm magnetic grid snap
+
+      let selectedUid = null;
+      let zoomLevel = 1.0;
+      let dragState = null;
+
+      function getEffectiveDims(cab, rotation) {
+        const rot = ((rotation % 360) + 360) % 360;
+        if (rot === 90 || rot === 270) {
+          return { effW: cab.depth, effD: cab.width };
+        }
+        return { effW: cab.width, effD: cab.depth };
+      }
+
+      function clampToRoom(x, y, effW, effD, dims) {
+        const roomL = Number(dims.length) || 4.5;
+        const roomW = Number(dims.width) || 3.6;
+        const snappedX = Math.round(x / SNAP) * SNAP;
+        const snappedY = Math.round(y / SNAP) * SNAP;
+        const clampedX = Math.max(0, Math.min(Math.max(0, roomL - effW), snappedX));
+        const clampedY = Math.max(0, Math.min(Math.max(0, roomW - effD), snappedY));
+        return {
+          x: +clampedX.toFixed(2),
+          y: +clampedY.toFixed(2)
+        };
+      }
+
+      function detectOverlaps(layoutItems) {
+        const overlappingUids = new Set();
+        const eps = 0.008; // 8mm flush touch tolerance
+
+        for (let i = 0; i < layoutItems.length; i++) {
+          const itemA = layoutItems[i];
+          const cabA = XMLCabinetLoader.getById(itemA.cabinetId);
+          if (!cabA) continue;
+          const dimA = getEffectiveDims(cabA, itemA.rotation);
+          const isWallA = cabA.category === "Wall Cabinets";
+
+          for (let j = i + 1; j < layoutItems.length; j++) {
+            const itemB = layoutItems[j];
+            const cabB = XMLCabinetLoader.getById(itemB.cabinetId);
+            if (!cabB) continue;
+            const isWallB = cabB.category === "Wall Cabinets";
+
+            // Wall-mounted upper cabinets sit at 1.45m+ height above floor units; check same-elevation collisions
+            if (isWallA !== isWallB) continue;
+
+            const dimB = getEffectiveDims(cabB, itemB.rotation);
+            const intersects =
+              itemA.x + eps < itemB.x + dimB.effW &&
+              itemA.x + dimA.effW - eps > itemB.x &&
+              itemA.y + eps < itemB.y + dimB.effD &&
+              itemA.y + dimA.effD - eps > itemB.y;
+
+            if (intersects) {
+              overlappingUids.add(itemA.uid);
+              overlappingUids.add(itemB.uid);
+            }
+          }
+        }
+        return overlappingUids;
+      }
+
+      function addCabinetToPlan(cabinetId) {
+        const cab = XMLCabinetLoader.getById(cabinetId);
+        if (!cab) return;
+
+        const dims = StorageModule.getDimensions();
+        const layout = StorageModule.getLayoutItems();
+        const { effW, effD } = getEffectiveDims(cab, 0);
+
+        if (effW > dims.length || effD > dims.width) {
+          UIFeedbackModule.showToast("This cabinet exceeds your current room dimensions.", "error");
+          return;
+        }
+
+        // Find first non-overlapping spot scanning along walls
+        let placedPos = null;
+        for (let y = 0; y <= dims.width - effD + 0.001; y += 0.2) {
+          for (let x = 0; x <= dims.length - effW + 0.001; x += 0.2) {
+            const candidate = clampToRoom(x, y, effW, effD, dims);
+            const testUid = "temp_probe";
+            const testList = [...layout, { uid: testUid, cabinetId, x: candidate.x, y: candidate.y, rotation: 0 }];
+            if (!detectOverlaps(testList).has(testUid)) {
+              placedPos = candidate;
+              break;
+            }
+          }
+          if (placedPos) break;
+        }
+
+        if (!placedPos) {
+          placedPos = clampToRoom((dims.length - effW) / 2, (dims.width - effD) / 2, effW, effD, dims);
+        }
+
+        const newUid = `cab_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
+        layout.push({
+          uid: newUid,
+          cabinetId,
+          x: placedPos.x,
+          y: placedPos.y,
+          rotation: 0
+        });
+
+        StorageModule.saveLayoutItems(layout);
+        selectedUid = newUid;
+        renderAll();
+        UIFeedbackModule.showToast(`Placed ${cab.name} onto floor plan.`, "success");
+      }
+
+      function autoArrangeCabinets() {
+        const dims = StorageModule.getDimensions();
+        const selected = StorageModule.getSelectedCabinets();
+        if (selected.length === 0) {
+          UIFeedbackModule.showToast("Select cabinets in the Cabinet Planner first.", "warning");
+          return;
+        }
+
+        const newLayout = [];
+        let northX = 0;
+        let northWallX = 0;
+        let southX = 0;
+
+        selected.forEach((entry) => {
+          const cab = XMLCabinetLoader.getById(entry.cabinetId);
+          if (!cab) return;
+
+          for (let q = 0; q < entry.quantity; q++) {
+            const uid = `auto_${Date.now()}_${newLayout.length}`;
+            if (cab.category === "Wall Cabinets") {
+              if (northWallX + cab.width <= dims.length) {
+                newLayout.push({ uid, cabinetId: cab.id, x: +northWallX.toFixed(2), y: 0, rotation: 0 });
+                northWallX += cab.width;
+              }
+            } else {
+              if (northX + cab.width <= dims.length) {
+                newLayout.push({ uid, cabinetId: cab.id, x: +northX.toFixed(2), y: 0, rotation: 0 });
+                northX += cab.width;
+              } else if (southX + cab.width <= dims.length) {
+                const yPos = +(dims.width - cab.depth).toFixed(2);
+                newLayout.push({ uid, cabinetId: cab.id, x: +southX.toFixed(2), y: yPos, rotation: 180 });
+                southX += cab.width;
+              }
+            }
+          }
+        });
+
+        StorageModule.saveLayoutItems(newLayout);
+        selectedUid = newLayout[0]?.uid || null;
+        renderAll();
+        UIFeedbackModule.showToast(`Auto-arranged ${newLayout.length} cabinets cleanly along walls.`, "success");
+      }
+
+      function rotateSelected(deltaDeg) {
+        if (!selectedUid) return;
+        const layout = StorageModule.getLayoutItems();
+        const item = layout.find((i) => i.uid === selectedUid);
+        if (!item) return;
+
+        const cab = XMLCabinetLoader.getById(item.cabinetId);
+        const dims = StorageModule.getDimensions();
+        const oldDims = getEffectiveDims(cab, item.rotation);
+        const centerX = item.x + oldDims.effW / 2;
+        const centerY = item.y + oldDims.effD / 2;
+
+        const newRot = (((item.rotation + deltaDeg) % 360) + 360) % 360;
+        const newDims = getEffectiveDims(cab, newRot);
+        const clamped = clampToRoom(centerX - newDims.effW / 2, centerY - newDims.effD / 2, newDims.effW, newDims.effD, dims);
+
+        item.rotation = newRot;
+        item.x = clamped.x;
+        item.y = clamped.y;
+
+        StorageModule.saveLayoutItems(layout);
+        renderAll();
+      }
+
+      function deleteSelected() {
+        if (!selectedUid) return;
+        const layout = StorageModule.getLayoutItems().filter((i) => i.uid !== selectedUid);
+        StorageModule.saveLayoutItems(layout);
+        selectedUid = null;
+        renderAll();
+        UIFeedbackModule.showToast("Cabinet removed from layout.", "warning");
+      }
+
+      function renderCabinetTopPlanSVG(item, cab, isSelected, isOverlapping) {
+        const { effW, effD } = getEffectiveDims(cab, item.rotation);
+        const pxX = PAD + item.x * SCALE;
+        const pxY = PAD + item.y * SCALE;
+        const pxW = effW * SCALE;
+        const pxD = effD * SCALE;
+
+        const isWall = cab.category === "Wall Cabinets";
+        const isTallOrCorner = cab.category === "Tall Cabinets" || cab.category === "Corner Cabinets";
+
+        let fill = "#FFFFFF";
+        if (isWall) fill = "#F2F6F3";
+        if (isTallOrCorner) fill = "#EFE6D6";
+        if (isSelected) fill = "#EDF3EF";
+        if (isOverlapping) fill = "#FDF2F0";
+
+        let stroke = "#252724";
+        let strokeW = 1.8;
+        if (isSelected) {
+          stroke = "#426B52";
+          strokeW = 2.6;
+        }
+        if (isOverlapping) {
+          stroke = "#B84A39";
+          strokeW = 2.6;
+        }
+
+        // Front edge orientation line (shows where doors open)
+        const rot = ((item.rotation % 360) + 360) % 360;
+        let frontLine = "";
+        if (rot === 0) frontLine = `<line x1="2" y1="${pxD - 4}" x2="${pxW - 2}" y2="${pxD - 4}" stroke="${stroke}" stroke-width="1.5"/>`;
+        if (rot === 90) frontLine = `<line x1="4" y1="2" x2="4" y2="${pxD - 2}" stroke="${stroke}" stroke-width="1.5"/>`;
+        if (rot === 180) frontLine = `<line x1="2" y1="4" x2="${pxW - 2}" y2="4" stroke="${stroke}" stroke-width="1.5"/>`;
+        if (rot === 270) frontLine = `<line x1="${pxW - 4}" y1="2" x2="${pxW - 4}" y2="${pxD - 2}" stroke="${stroke}" stroke-width="1.5"/>`;
+
+        // Architectural plan symbols inside cabinet
+        let symbol = "";
+        if (cab.category === "Sink Cabinets") {
+          const bw = Math.min(pxW - 14, 46);
+          const bd = Math.min(pxD - 14, 34);
+          symbol = `
+            <rect x="${(pxW - bw) / 2}" y="${(pxD - bd) / 2}" width="${bw}" height="${bd}" rx="4" fill="#E3F1F5" stroke="#3A6B7C" stroke-width="1.2"/>
+            <circle cx="${pxW / 2}" cy="${pxD / 2}" r="3" fill="#3A6B7C"/>
+          `;
+        } else if (cab.category === "Tall Cabinets") {
+          symbol = `
+            <line x1="0" y1="0" x2="${pxW}" y2="${pxD}" stroke="#A89F8D" stroke-width="1"/>
+            <line x1="${pxW}" y1="0" x2="0" y2="${pxD}" stroke="#A89F8D" stroke-width="1"/>
+          `;
+        }
+
+        const labelText = `${cab.id} (${effW.toFixed(2)}m)`;
+
+        return `
+          <g class="cab-svg-group" data-uid="${item.uid}" transform="translate(${pxX}, ${pxY})">
+            <rect
+              x="0" y="0" width="${pxW}" height="${pxD}" rx="2"
+              fill="${fill}" stroke="${stroke}" stroke-width="${strokeW}"
+              ${isWall ? 'stroke-dasharray="5 3"' : ""}
+              opacity="${isWall ? "0.9" : "1"}"
+            />
+            ${frontLine}
+            ${symbol}
+            <text
+              x="${pxW / 2}" y="${pxD / 2 + 3}"
+              font-size="${pxW < 42 ? "8" : "9.5"}"
+              font-weight="600"
+              fill="${isOverlapping ? "#B84A39" : "#252724"}"
+              text-anchor="middle"
+              pointer-events="none"
+            >${labelText}</text>
+          </g>
+        `;
+      }
+
+      function renderFloorPlanSVG() {
+        const svg = document.getElementById("kitchen-floorplan-svg");
+        if (!svg) return;
+
+        const dims = StorageModule.getDimensions();
+        const layout = StorageModule.getLayoutItems();
+        const overlappingSet = detectOverlaps(layout);
+
+        const roomL = Number(dims.length) || 4.5;
+        const roomW = Number(dims.width) || 3.6;
+        const doorW = Math.min(roomL - 0.3, Number(dims.doorWidth) || 0.9);
+        const winW = Math.min(roomL - 0.3, Number(dims.windowWidth) || 1.5);
+
+        const roomPxW = roomL * SCALE;
+        const roomPxH = roomW * SCALE;
+        const viewW = roomPxW + PAD * 2;
+        const viewH = roomPxH + PAD * 2;
+
+        svg.setAttribute("viewBox", `0 0 ${viewW} ${viewH}`);
+        svg.style.width = `${Math.round(viewW * zoomLevel)}px`;
+        svg.style.height = `${Math.round(viewH * zoomLevel)}px`;
+
+        // Ensure floor units render first and wall upper units render above them
+        const sortedLayout = [...layout].sort((a, b) => {
+          const cabA = XMLCabinetLoader.getById(a.cabinetId);
+          const cabB = XMLCabinetLoader.getById(b.cabinetId);
+          const wA = cabA?.category === "Wall Cabinets" ? 1 : 0;
+          const wB = cabB?.category === "Wall Cabinets" ? 1 : 0;
+          return wA - wB;
+        });
+
+        const cabinetsMarkup = sortedLayout
+          .map((item) => {
+            const cab = XMLCabinetLoader.getById(item.cabinetId);
+            if (!cab) return "";
+            return renderCabinetTopPlanSVG(item, cab, item.uid === selectedUid, overlappingSet.has(item.uid));
+          })
+          .join("");
+
+        // Window on North wall
+        const winPx = winW * SCALE;
+        const winX = PAD + (roomPxW - winPx) / 2;
+        const windowMarkup = winW > 0
+          ? `<rect x="${winX}" y="${PAD - 5}" width="${winPx}" height="10" fill="#8CC4D6" stroke="#3A6B7C" stroke-width="1.8" />
+             <text x="${winX + winPx / 2}" y="${PAD - 12}" font-size="11" fill="#3A6B7C" text-anchor="middle" font-weight="600">WINDOW (${winW.toFixed(2)}m)</text>`
+          : "";
+
+        // Door on South wall
+        const doorPx = doorW * SCALE;
+        const doorX = PAD + 25;
+        const doorY = PAD + roomPxH;
+        const doorMarkup = `
+          <rect x="${doorX}" y="${doorY - 4}" width="${doorPx}" height="8" fill="#FAF9F5" />
+          <line x1="${doorX}" y1="${doorY}" x2="${doorX}" y2="${doorY - doorPx}" stroke="#426B52" stroke-width="2.5" />
+          <path d="M ${doorX} ${doorY - doorPx} A ${doorPx} ${doorPx} 0 0 1 ${doorX + doorPx} ${doorY}" fill="none" stroke="#426B52" stroke-width="1.3" stroke-dasharray="4 3" />
+          <text x="${doorX + doorPx / 2}" y="${doorY + 20}" font-size="11" fill="#426B52" text-anchor="middle" font-weight="600">DOOR (${doorW.toFixed(2)}m)</text>
+        `;
+
+        // L-shape cutout visual if experimental L-shape selected
+        const lShapeCutout = dims.shape === "l-shaped"
+          ? `<rect x="${PAD + roomPxW * 0.6}" y="${PAD + roomPxH * 0.6}" width="${roomPxW * 0.4}" height="${roomPxH * 0.4}" fill="#FAF9F5" stroke="#252724" stroke-width="2" stroke-dasharray="6 4" />
+             <text x="${PAD + roomPxW * 0.8}" y="${PAD + roomPxH * 0.8}" font-size="11" fill="#777B75" text-anchor="middle">L-Cutout Zone</text>`
+          : "";
+
+        svg.innerHTML = `
+          <defs>
+            <pattern id="vizMinorGrid" width="25" height="25" patternUnits="userSpaceOnUse" x="${PAD}" y="${PAD}">
+              <path d="M 25 0 L 0 0 0 25" fill="none" stroke="#EFECE4" stroke-width="0.8" />
+            </pattern>
+            <pattern id="vizMajorGrid" width="100" height="100" patternUnits="userSpaceOnUse" x="${PAD}" y="${PAD}">
+              <rect width="100" height="100" fill="url(#vizMinorGrid)" />
+              <path d="M 100 0 L 0 0 0 100" fill="none" stroke="#DEDAD0" stroke-width="1.2" />
+            </pattern>
+          </defs>
+
+          <!-- Room Interior Floor -->
+          <rect x="${PAD}" y="${PAD}" width="${roomPxW}" height="${roomPxH}" fill="#FFFFFF" />
+          <rect x="${PAD}" y="${PAD}" width="${roomPxW}" height="${roomPxH}" fill="url(#vizMajorGrid)" />
+          ${lShapeCutout}
+
+          <!-- Outer Architectural Walls -->
+          <rect x="${PAD}" y="${PAD}" width="${roomPxW}" height="${roomPxH}" fill="none" stroke="#252724" stroke-width="6" />
+          ${windowMarkup}
+          ${doorMarkup}
+
+          <!-- Architectural Dimension Lines -->
+          <line x1="${PAD}" y1="${PAD - 34}" x2="${PAD + roomPxW}" y2="${PAD - 34}" stroke="#777B75" stroke-width="1.2" />
+          <line x1="${PAD}" y1="${PAD - 40}" x2="${PAD}" y2="${PAD - 28}" stroke="#777B75" stroke-width="1.2" />
+          <line x1="${PAD + roomPxW}" y1="${PAD - 40}" x2="${PAD + roomPxW}" y2="${PAD - 28}" stroke="#777B75" stroke-width="1.2" />
+          <text x="${PAD + roomPxW / 2}" y="${PAD - 40}" font-size="12" fill="#252724" text-anchor="middle" font-weight="600">${roomL.toFixed(2)} m</text>
+
+          <line x1="${PAD - 34}" y1="${PAD}" x2="${PAD - 34}" y2="${PAD + roomPxH}" stroke="#777B75" stroke-width="1.2" />
+          <line x1="${PAD - 40}" y1="${PAD}" x2="${PAD - 28}" y2="${PAD}" stroke="#777B75" stroke-width="1.2" />
+          <line x1="${PAD - 40}" y1="${PAD + roomPxH}" x2="${PAD - 28}" y2="${PAD + roomPxH}" stroke="#777B75" stroke-width="1.2" />
+          <text x="${PAD - 42}" y="${PAD + roomPxH / 2}" font-size="12" fill="#252724" text-anchor="middle" font-weight="600" transform="rotate(-90, ${PAD - 42}, ${PAD + roomPxH / 2})">${roomW.toFixed(2)} m</text>
+
+          <!-- Placed Cabinets -->
+          <g id="placed-cabinets-layer">
+            ${cabinetsMarkup}
+          </g>
+        `;
+
+        attachCanvasDragListeners(svg);
+      }
+
+      function clientToSvgPoint(svg, clientX, clientY) {
+        const pt = svg.createSVGPoint();
+        pt.x = clientX;
+        pt.y = clientY;
+        const ctm = svg.getScreenCTM();
+        if (!ctm) return { x: 0, y: 0 };
+        return pt.matrixTransform(ctm.inverse());
+      }
+
+      function attachCanvasDragListeners(svg) {
+        svg.querySelectorAll(".cab-svg-group").forEach((group) => {
+          const startDrag = (clientX, clientY) => {
+            const uid = group.dataset.uid;
+            selectedUid = uid;
+            const layout = StorageModule.getLayoutItems();
+            const item = layout.find((i) => i.uid === uid);
+            if (!item) return;
+
+            const svgPt = clientToSvgPoint(svg, clientX, clientY);
+            dragState = {
+              uid,
+              offsetX: svgPt.x - (PAD + item.x * SCALE),
+              offsetY: svgPt.y - (PAD + item.y * SCALE)
+            };
+            renderInspector();
+            // Highlight selected immediately without rebuilding DOM mid-drag
+            svg.querySelectorAll(".cab-svg-group rect").forEach((r) => r.setAttribute("stroke-width", "1.8"));
+            group.querySelector("rect")?.setAttribute("stroke-width", "2.8");
+          };
+
+          group.addEventListener("mousedown", (e) => {
+            e.stopPropagation();
+            startDrag(e.clientX, e.clientY);
+          });
+
+          group.addEventListener("touchstart", (e) => {
+            if (e.touches.length === 1) {
+              e.stopPropagation();
+              startDrag(e.touches[0].clientX, e.touches[0].clientY);
+            }
+          }, { passive: true });
+        });
+      }
+
+      function handlePointerMove(clientX, clientY) {
+        if (!dragState) return;
+        const svg = document.getElementById("kitchen-floorplan-svg");
+        if (!svg) return;
+
+        const layout = StorageModule.getLayoutItems();
+        const item = layout.find((i) => i.uid === dragState.uid);
+        if (!item) return;
+
+        const cab = XMLCabinetLoader.getById(item.cabinetId);
+        const dims = StorageModule.getDimensions();
+        const { effW, effD } = getEffectiveDims(cab, item.rotation);
+
+        const svgPt = clientToSvgPoint(svg, clientX, clientY);
+        const rawMetersX = (svgPt.x - dragState.offsetX - PAD) / SCALE;
+        const rawMetersY = (svgPt.y - dragState.offsetY - PAD) / SCALE;
+        const clamped = clampToRoom(rawMetersX, rawMetersY, effW, effD, dims);
+
+        if (clamped.x !== item.x || clamped.y !== item.y) {
+          item.x = clamped.x;
+          item.y = clamped.y;
+          StorageModule.saveLayoutItems(layout);
+          renderAll();
+        }
+      }
+
+      function renderLeftLibrary() {
+        const listEl = document.getElementById("viz-cabinet-library-list");
+        if (!listEl) return;
+
+        const filter = document.getElementById("viz-lib-filter")?.value || "selected";
+        const selected = StorageModule.getSelectedCabinets();
+        const placed = StorageModule.getLayoutItems();
+
+        // Count how many of each cabinetId are placed vs selected
+        const placedCounts = {};
+        placed.forEach((p) => {
+          placedCounts[p.cabinetId] = (placedCounts[p.cabinetId] || 0) + 1;
+        });
+
+        let totalUnplaced = 0;
+        selected.forEach((s) => {
+          const rem = Math.max(0, s.quantity - (placedCounts[s.cabinetId] || 0));
+          totalUnplaced += rem;
+        });
+        document.getElementById("viz-unplaced-badge").textContent = `${totalUnplaced} unplaced`;
+
+        let displayCabs = XMLCabinetLoader.getAll();
+        if (filter === "selected") {
+          const selIds = new Set(selected.map((s) => s.cabinetId));
+          const selList = displayCabs.filter((c) => selIds.has(c.id));
+          const otherList = displayCabs.filter((c) => !selIds.has(c.id));
+          displayCabs = [...selList, ...otherList];
+        } else if (filter !== "All") {
+          displayCabs = displayCabs.filter((c) => c.category === filter);
+        }
+
+        listEl.innerHTML = displayCabs
+          .map((cab) => {
+            const selEntry = selected.find((s) => s.cabinetId === cab.id);
+            const pCount = placedCounts[cab.id] || 0;
+            const statusStr = selEntry
+              ? `Placed ${pCount} / ${selEntry.quantity} selected`
+              : `Placed: ${pCount}`;
+
+            return `
+              <div class="viz-lib-item">
+                <div>
+                  <div style="font-weight: 600; font-size: 0.84rem;">${cab.name}</div>
+                  <div style="font-size: 0.74rem; color: var(--text-secondary);">
+                    ${cab.width.toFixed(2)}m × ${cab.depth.toFixed(2)}m • ${statusStr}
+                  </div>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm place-cab-btn" data-id="${cab.id}" style="padding: 5px 10px; font-size: 0.78rem;">+ Place</button>
+              </div>
+            `;
+          })
+          .join("");
+
+        listEl.querySelectorAll(".place-cab-btn").forEach((btn) => {
+          btn.addEventListener("click", () => addCabinetToPlan(btn.dataset.id));
+        });
+      }
+
+      function renderInspector() {
+        const container = document.getElementById("viz-inspector-content");
+        const idBadge = document.getElementById("insp-cab-id");
+        if (!container) return;
+
+        const layout = StorageModule.getLayoutItems();
+        const item = layout.find((i) => i.uid === selectedUid);
+        const cab = item ? XMLCabinetLoader.getById(item.cabinetId) : null;
+
+        if (!item || !cab) {
+          idBadge.textContent = "None";
+          container.innerHTML = `
+            <div class="empty-state" style="padding: 22px 14px;">
+              <p style="font-size: 0.84rem;">Click any cabinet on the floor plan to inspect coordinates, rotate 90°, or delete it.</p>
+            </div>
+          `;
+          return;
+        }
+
+        idBadge.textContent = `${cab.id} • ${item.rotation}°`;
+        const { effW, effD } = getEffectiveDims(cab, item.rotation);
+
+        container.innerHTML = `
+          <div class="inspector-box">
+            <div style="font-weight: 700; font-size: 0.94rem;">${cab.name}</div>
+            <div style="font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 10px;">
+              ${cab.category} • Footprint: ${effW.toFixed(2)}m × ${effD.toFixed(2)}m
+            </div>
+
+            <div class="coord-grid">
+              <div>
+                <label class="form-label" style="font-size: 0.75rem;" for="insp-x-input">X Position (m)</label>
+                <input type="number" id="insp-x-input" class="form-control" style="padding: 6px 8px; font-size: 0.84rem;" step="0.05" value="${item.x.toFixed(2)}" />
+              </div>
+              <div>
+                <label class="form-label" style="font-size: 0.75rem;" for="insp-y-input">Y Position (m)</label>
+                <input type="number" id="insp-y-input" class="form-control" style="padding: 6px 8px; font-size: 0.84rem;" step="0.05" value="${item.y.toFixed(2)}" />
+              </div>
+            </div>
+
+            <div class="rotate-btn-row">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-rot-ccw">↺ Rotate −90°</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-rot-cw">↻ Rotate +90°</button>
+            </div>
+
+            <button type="button" class="btn btn-danger btn-sm" id="btn-del-selected-cab" style="width: 100%; margin-top: 6px;">
+              Remove from Floor Plan
+            </button>
+          </div>
+        `;
+
+        document.getElementById("btn-rot-ccw")?.addEventListener("click", () => rotateSelected(-90));
+        document.getElementById("btn-rot-cw")?.addEventListener("click", () => rotateSelected(90));
+        document.getElementById("btn-del-selected-cab")?.addEventListener("click", deleteSelected);
+
+        ["insp-x-input", "insp-y-input"].forEach((inpId) => {
+          document.getElementById(inpId)?.addEventListener("change", () => {
+            const nx = parseFloat(document.getElementById("insp-x-input").value);
+            const ny = parseFloat(document.getElementById("insp-y-input").value);
+            if (!isNaN(nx) && !isNaN(ny)) {
+              const dims = StorageModule.getDimensions();
+              const clamped = clampToRoom(nx, ny, effW, effD, dims);
+              item.x = clamped.x;
+              item.y = clamped.y;
+              StorageModule.saveLayoutItems(layout);
+              renderAll();
+            }
+          });
+        });
+      }
+
+      function renderTelemetry() {
+        const dims = StorageModule.getDimensions();
+        const metrics = DimensionsModule.calculateMetrics(dims);
+        const layout = StorageModule.getLayoutItems();
+        const overlaps = detectOverlaps(layout);
+
+        document.getElementById("viz-project-title").textContent = dims.name;
+        document.getElementById("viz-room-dims-badge").textContent =
+          `${Number(dims.length).toFixed(2)}m × ${Number(dims.width).toFixed(2)}m (${dims.shape})`;
+
+        let floorUsed = 0;
+        let totalCost = 0;
+        layout.forEach((item) => {
+          const cab = XMLCabinetLoader.getById(item.cabinetId);
+          if (!cab) return;
+          totalCost += cab.price;
+          if (cab.category !== "Wall Cabinets") {
+            floorUsed += cab.width * cab.depth;
+          }
+        });
+
+        document.getElementById("tel-placed-count").textContent = String(layout.length);
+        document.getElementById("tel-area-used").textContent = `${floorUsed.toFixed(2)} / ${metrics.area.toFixed(2)} m²`;
+        document.getElementById("tel-total-cost").textContent = CabinetsModule.formatINR(totalCost);
+
+        const overlapCount = overlaps.size;
+        const telOverlapEl = document.getElementById("tel-overlap-count");
+        const statusPill = document.getElementById("viz-validation-status");
+
+        if (overlapCount > 0) {
+          telOverlapEl.textContent = `${overlapCount} Unit(s) Overlapping`;
+          telOverlapEl.style.color = "var(--danger)";
+          statusPill.className = "viz-status-pill warning";
+          statusPill.textContent = `⚠ Overlap Warning • ${overlapCount} Cabinet(s) Conflicting`;
+        } else {
+          telOverlapEl.textContent = "0 Overlaps";
+          telOverlapEl.style.color = "var(--accent-primary)";
+          statusPill.className = "viz-status-pill valid";
+          statusPill.textContent = "● Layout Valid • 0 Overlaps";
+        }
+      }
+
+      function renderAll() {
+        // Ensure any existing cabinets stay clamped if room dimensions shrunk
+        const dims = StorageModule.getDimensions();
+        const layout = StorageModule.getLayoutItems();
+        let modified = false;
+        layout.forEach((item) => {
+          const cab = XMLCabinetLoader.getById(item.cabinetId);
+          if (!cab) return;
+          const { effW, effD } = getEffectiveDims(cab, item.rotation);
+          const clamped = clampToRoom(item.x, item.y, effW, effD, dims);
+          if (clamped.x !== item.x || clamped.y !== item.y) {
+            item.x = clamped.x;
+            item.y = clamped.y;
+            modified = true;
+          }
+        });
+        if (modified) StorageModule.saveLayoutItems(layout);
+
+        renderFloorPlanSVG();
+        renderLeftLibrary();
+        renderInspector();
+        renderTelemetry();
+      }
+
+      function init() {
+        renderAll();
+
+        // Global mouse & touch drag release
+        window.addEventListener("mousemove", (e) => handlePointerMove(e.clientX, e.clientY));
+        window.addEventListener("mouseup", () => { dragState = null; });
+
+        window.addEventListener("touchmove", (e) => {
+          if (dragState && e.touches.length === 1) {
+            handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
+          }
+        }, { passive: true });
+        window.addEventListener("touchend", () => { dragState = null; });
+
+        // Deselect on background click
+        document.getElementById("kitchen-floorplan-svg")?.addEventListener("mousedown", (e) => {
+          if (e.target.tagName === "svg" || e.target.getAttribute("fill") === "url(#vizMajorGrid)") {
+            selectedUid = null;
+            renderAll();
+          }
+        });
+
+        // Keyboard shortcuts when visualizer is active
+        window.addEventListener("keydown", (e) => {
+          if (!document.getElementById("view-visualizer")?.classList.contains("active")) return;
+          if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement?.tagName)) return;
+          if (!selectedUid) return;
+
+          const layout = StorageModule.getLayoutItems();
+          const item = layout.find((i) => i.uid === selectedUid);
+          if (!item) return;
+
+          const cab = XMLCabinetLoader.getById(item.cabinetId);
+          const dims = StorageModule.getDimensions();
+          const { effW, effD } = getEffectiveDims(cab, item.rotation);
+
+          let dx = 0;
+          let dy = 0;
+          if (e.key === "ArrowLeft") dx = -SNAP;
+          if (e.key === "ArrowRight") dx = SNAP;
+          if (e.key === "ArrowUp") dy = -SNAP;
+          if (e.key === "ArrowDown") dy = SNAP;
+
+          if (dx !== 0 || dy !== 0) {
+            e.preventDefault();
+            const clamped = clampToRoom(item.x + dx, item.y + dy, effW, effD, dims);
+            item.x = clamped.x;
+            item.y = clamped.y;
+            StorageModule.saveLayoutItems(layout);
+            renderAll();
+          } else if (e.key.toLowerCase() === "r") {
+            e.preventDefault();
+            rotateSelected(90);
+          } else if (e.key === "Delete" || e.key === "Backspace") {
+            e.preventDefault();
+            deleteSelected();
+          }
+        });
+
+        // Zoom controls
+        document.getElementById("btn-zoom-in")?.addEventListener("click", () => {
+          zoomLevel = Math.min(1.8, +(zoomLevel + 0.15).toFixed(2));
+          document.getElementById("viz-zoom-readout").textContent = `${Math.round(zoomLevel * 100)}%`;
+          renderFloorPlanSVG();
+        });
+
+        document.getElementById("btn-zoom-out")?.addEventListener("click", () => {
+          zoomLevel = Math.max(0.6, +(zoomLevel - 0.15).toFixed(2));
+          document.getElementById("viz-zoom-readout").textContent = `${Math.round(zoomLevel * 100)}%`;
+          renderFloorPlanSVG();
+        });
+
+        document.getElementById("btn-zoom-reset")?.addEventListener("click", () => {
+          zoomLevel = 1.0;
+          document.getElementById("viz-zoom-readout").textContent = "100%";
+          renderFloorPlanSVG();
+        });
+
+        document.getElementById("viz-lib-filter")?.addEventListener("change", renderLeftLibrary);
+        document.getElementById("btn-viz-auto-arrange")?.addEventListener("click", autoArrangeCabinets);
+
+        document.getElementById("btn-viz-clear")?.addEventListener("click", () => {
+          UIFeedbackModule.openModal({
+            title: "Clear Floor Plan Layout?",
+            bodyHTML: "<p>This will remove all placed cabinets from the 2D floor plan canvas.</p>",
+            footerButtons: [
+              { label: "Cancel", className: "btn btn-secondary btn-sm" },
+              {
+                label: "Clear Layout",
+                className: "btn btn-danger btn-sm",
+                onClick: () => {
+                  StorageModule.saveLayoutItems([]);
+                  selectedUid = null;
+                  renderAll();
+                  UIFeedbackModule.showToast("Floor plan canvas cleared.", "warning");
+                }
+              }
+            ]
+          });
+        });
+
+        document.getElementById("btn-viz-save-design")?.addEventListener("click", () => {
+          DesignsModule.saveCurrentWorkspaceAsDesign();
+        });
+
+        // Mobile sidebar toggles
+        document.getElementById("toggle-viz-left")?.addEventListener("click", () => {
+          document.getElementById("viz-left-sidebar")?.classList.toggle("mobile-hidden");
+        });
+        document.getElementById("toggle-viz-right")?.addEventListener("click", () => {
+          document.getElementById("viz-right-sidebar")?.classList.toggle("mobile-hidden");
+        });
+      }
+
+      return {
+        init,
+        renderAll,
+        detectOverlaps,
+        getEffectiveDims
+      };
+    })();
+
+    /* ==========================================================================
+       MODULE 7: DesignsModule (js/designs.js)
+       Saved projects gallery, load/rename/delete, printable & .txt summary export
+       ========================================================================== */
+    const DesignsModule = (() => {
+      let activeDesignId = null;
+
+      function generateMiniThumbnailSVG(design) {
+        const L = Number(design.dimensions?.length) || 4.5;
+        const W = Number(design.dimensions?.width) || 3.6;
+        const scale = Math.min(90 / L, 70 / W);
+        const rw = L * scale;
+        const rh = W * scale;
+        const ox = (110 - rw) / 2;
+        const oy = (90 - rh) / 2;
+
+        const cabRects = (design.layoutItems || [])
+          .map((item) => {
+            const cab = XMLCabinetLoader.getById(item.cabinetId);
+            if (!cab) return "";
+            const { effW, effD } = VisualizerModule.getEffectiveDims(cab, item.rotation);
+            return `<rect x="${ox + item.x * scale}" y="${oy + item.y * scale}" width="${effW * scale}" height="${effD * scale}" fill="#426B52" opacity="0.75" stroke="#252724" stroke-width="0.6"/>`;
+          })
+          .join("");
+
+        return `
+          <svg width="110" height="90" viewBox="0 0 110 90" aria-hidden="true">
+            <rect x="${ox}" y="${oy}" width="${rw}" height="${rh}" fill="#FFFFFF" stroke="#252724" stroke-width="1.5"/>
+            ${cabRects}
+          </svg>
+        `;
+      }
+
+      function computeDesignStats(design) {
+        const metrics = DimensionsModule.calculateMetrics(design.dimensions);
+        let totalCost = 0;
+        const rows = [];
+
+        // Aggregate from layoutItems if present, otherwise selectedCabinets
+        const counts = {};
+        if (design.layoutItems && design.layoutItems.length > 0) {
+          design.layoutItems.forEach((item) => {
+            counts[item.cabinetId] = (counts[item.cabinetId] || 0) + 1;
+          });
+        } else {
+          (design.selectedCabinets || []).forEach((s) => {
+            counts[s.cabinetId] = s.quantity;
+          });
+        }
+
+        let totalCabinets = 0;
+        Object.entries(counts).forEach(([cid, qty]) => {
+          const cab = XMLCabinetLoader.getById(cid);
+          if (!cab) return;
+          const sub = cab.price * qty;
+          totalCost += sub;
+          totalCabinets += qty;
+          rows.push({ cab, qty, sub });
+        });
+
+        return { metrics, totalCost, totalCabinets, rows };
+      }
+
+      function saveCurrentWorkspaceAsDesign() {
+        const dims = StorageModule.getDimensions();
+        const selectedCabinets = StorageModule.getSelectedCabinets();
+        const layoutItems = StorageModule.getLayoutItems();
+        const designs = StorageModule.getSavedDesigns();
+
+        const newDesign = {
+          id: `design_${Date.now()}`,
+          name: dims.name || "Untitled Kitchen Plan",
+          savedAt: new Date().toLocaleString("en-IN", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit"
+          }),
+          dimensions: { ...dims },
+          selectedCabinets: JSON.parse(JSON.stringify(selectedCabinets)),
+          layoutItems: JSON.parse(JSON.stringify(layoutItems))
+        };
+
+        designs.unshift(newDesign);
+        StorageModule.saveDesignsList(designs);
+        activeDesignId = newDesign.id;
+        AppRouter.syncGlobalBadges();
+        renderAll();
+        UIFeedbackModule.showToast(`Saved "${newDesign.name}" to My Designs!`, "success");
+      }
+
+      function loadDesignIntoWorkspace(design) {
+        StorageModule.saveDimensions({ ...design.dimensions });
+        StorageModule.saveSelectedCabinets(JSON.parse(JSON.stringify(design.selectedCabinets || [])));
+        StorageModule.saveLayoutItems(JSON.parse(JSON.stringify(design.layoutItems || [])));
+
+        DimensionsModule.populateFormFromStorage();
+        CabinetsModule.renderCatalog();
+        CabinetsModule.renderSelectedPanel();
+        VisualizerModule.renderAll();
+        AppRouter.syncGlobalBadges();
+
+        UIFeedbackModule.showToast(`Loaded "${design.name}" into active planner.`, "success");
+        AppRouter.navigate("visualizer");
+      }
+
+      function renameDesign(designId) {
+        const designs = StorageModule.getSavedDesigns();
+        const target = designs.find((d) => d.id === designId);
+        if (!target) return;
+
+        UIFeedbackModule.openModal({
+          title: "Rename Kitchen Design",
+          bodyHTML: `
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label" for="rename-design-input">New Design Name</label>
+              <input type="text" id="rename-design-input" class="form-control" value="${target.name.replace(/"/g, "&quot;")}" />
+            </div>
+          `,
+          footerButtons: [
+            { label: "Cancel", className: "btn btn-secondary btn-sm" },
+            {
+              label: "Save Name",
+              className: "btn btn-primary btn-sm",
+              onClick: () => {
+                const newVal = document.getElementById("rename-design-input")?.value.trim();
+                if (newVal && newVal.length >= 2) {
+                  target.name = newVal;
+                  target.dimensions.name = newVal;
+                  StorageModule.saveDesignsList(designs);
+                  renderAll();
+                  UIFeedbackModule.showToast("Design renamed successfully.", "success");
+                }
+              }
+            }
+          ]
+        });
+      }
+
+      function deleteDesign(designId) {
+        UIFeedbackModule.openModal({
+          title: "Delete Saved Design?",
+          bodyHTML: "<p>Are you sure you want to permanently remove this saved kitchen layout from LocalStorage?</p>",
+          footerButtons: [
+            { label: "Cancel", className: "btn btn-secondary btn-sm" },
+            {
+              label: "Delete Design",
+              className: "btn btn-danger btn-sm",
+              onClick: () => {
+                const updated = StorageModule.getSavedDesigns().filter((d) => d.id !== designId);
+                StorageModule.saveDesignsList(updated);
+                if (activeDesignId === designId) {
+                  activeDesignId = updated[0]?.id || null;
+                }
+                AppRouter.syncGlobalBadges();
+                renderAll();
+                UIFeedbackModule.showToast("Saved design deleted.", "warning");
+              }
+            }
+          ]
+        });
+      }
+
+      function downloadDesignTextFile(design) {
+        const stats = computeDesignStats(design);
+        const d = design.dimensions;
+        const lines = [
+          "====================================================================",
+          "KITCHENCRAFT – SMART KITCHEN LAYOUT PLANNER",
+          "ARCHITECTURAL SPECIFICATION & BILL OF MATERIALS SUMMARY",
+          "====================================================================",
+          `Project Name    : ${design.name}`,
+          `Saved Timestamp : ${design.savedAt}`,
+          `Kitchen Shape   : ${d.shape.toUpperCase()}`,
+          "",
+          "1. ROOM DIMENSIONS",
+          "--------------------------------------------------------------------",
+          `Length          : ${Number(d.length).toFixed(2)} m`,
+          `Width           : ${Number(d.width).toFixed(2)} m`,
+          `Ceiling Height  : ${Number(d.ceiling).toFixed(2)} m`,
+          `Door Width      : ${Number(d.doorWidth).toFixed(2)} m`,
+          `Window Width    : ${Number(d.windowWidth).toFixed(2)} m`,
+          `Total Floor Area: ${stats.metrics.area.toFixed(2)} sq.m`,
+          `Room Perimeter  : ${stats.metrics.perimeter.toFixed(2)} m`,
+          "",
+          "2. CABINET SCHEDULE & COST ESTIMATE",
+          "--------------------------------------------------------------------",
+          ...stats.rows.map(
+            (r) =>
+              `[${r.cab.id}] ${r.cab.name} (${r.cab.width.toFixed(2)}m x ${r.cab.depth.toFixed(2)}m) | Qty: ${r.qty} | Subtotal: INR ${r.sub.toLocaleString("en-IN")}`
+          ),
+          "--------------------------------------------------------------------",
+          `TOTAL CABINETS  : ${stats.totalCabinets} units`,
+          `ESTIMATED TOTAL : INR ${stats.totalCost.toLocaleString("en-IN")}`,
+          "",
+          "Academic Project: Web Technology Lab (34261107) — MITS Gwalior",
+          "Student: Vatsalya Trivedi (BTTC26O1146)"
+        ];
+
+        const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${design.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-summary.txt`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        UIFeedbackModule.showToast("Downloaded design summary (.txt).", "success");
+      }
+
+      function renderSummarySheet(design) {
+        const sheet = document.getElementById("design-summary-sheet");
+        if (!sheet) return;
+
+        if (!design) {
+          sheet.innerHTML = `
+            <div class="empty-state">
+              <h3>No Saved Design Selected</h3>
+              <p style="margin-top: 8px;">Select a project card on the left or save your current workspace layout.</p>
+            </div>
+          `;
+          return;
+        }
+
+        const stats = computeDesignStats(design);
+        const d = design.dimensions;
+        const overlaps = VisualizerModule.detectOverlaps(design.layoutItems || []);
+        const statusText = overlaps.size === 0 ? "Verified • No Layout Conflicts" : `Attention • ${overlaps.size} Overlapping Units`;
+
+        const tableRows = stats.rows.length > 0
+          ? stats.rows
+              .map(
+                (r) => `
+                <tr>
+                  <td><strong>${r.cab.id}</strong></td>
+                  <td>${r.cab.name}<br/><span style="font-size: 0.76rem; color: var(--text-secondary);">${r.cab.category}</span></td>
+                  <td>${r.cab.width.toFixed(2)}m × ${r.cab.depth.toFixed(2)}m</td>
+                  <td>${r.qty}</td>
+                  <td><strong>${CabinetsModule.formatINR(r.sub)}</strong></td>
+                </tr>
+              `
+              )
+              .join("")
+          : `<tr><td colspan="5" style="text-align: center; color: var(--text-secondary);">No cabinets placed in this layout yet.</td></tr>`;
+
+        sheet.innerHTML = `
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; border-bottom: 1px solid var(--border-color); padding-bottom: 18px; margin-bottom: 20px;">
+            <div>
+              <span class="eyebrow" style="margin-bottom: 8px;">${statusText}</span>
+              <h2 style="font-size: 1.75rem;">${design.name}</h2>
+              <p style="font-size: 0.84rem; color: var(--text-secondary);">Last Saved: ${design.savedAt}</p>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;" class="no-print">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-print-summary">Print Summary</button>
+              <button type="button" class="btn btn-soft btn-sm" id="btn-export-txt">Export .TXT</button>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 130px; gap: 18px; align-items: center; background: var(--bg-primary); padding: 16px; border-radius: var(--radius-md); border: 1px solid var(--border-color); margin-bottom: 22px;">
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; font-size: 0.86rem;">
+              <div><span style="color: var(--text-secondary);">Dimensions:</span> <strong>${Number(d.length).toFixed(2)}m × ${Number(d.width).toFixed(2)}m</strong></div>
+              <div><span style="color: var(--text-secondary);">Ceiling Height:</span> <strong>${Number(d.ceiling).toFixed(2)}m</strong></div>
+              <div><span style="color: var(--text-secondary);">Floor Area:</span> <strong>${stats.metrics.area.toFixed(2)} m²</strong></div>
+              <div><span style="color: var(--text-secondary);">Perimeter:</span> <strong>${stats.metrics.perimeter.toFixed(2)} m</strong></div>
+              <div><span style="color: var(--text-secondary);">Door / Window:</span> <strong>${Number(d.doorWidth).toFixed(2)}m / ${Number(d.windowWidth).toFixed(2)}m</strong></div>
+              <div><span style="color: var(--text-secondary);">Shape:</span> <strong style="text-transform: capitalize;">${d.shape}</strong></div>
+            </div>
+            <div class="project-mini-svg" style="width: 120px; height: 96px; margin: 0 auto;">
+              ${generateMiniThumbnailSVG(design)}
+            </div>
+          </div>
+
+          <h3 style="font-size: 1.2rem; margin-bottom: 8px;">Cabinet Schedule &amp; Cost Breakdown</h3>
+          <div style="overflow-x: auto;">
+            <table class="spec-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Cabinet Module</th>
+                  <th>Footprint</th>
+                  <th>Qty</th>
+                  <th>Subtotal</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${tableRows}
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="3"><strong>Total Project Estimate</strong></td>
+                  <td><strong>${stats.totalCabinets}</strong></td>
+                  <td style="color: var(--accent-primary); font-size: 1.05rem;"><strong>${CabinetsModule.formatINR(stats.totalCost)}</strong></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <div style="margin-top: 20px; display: flex; justify-content: flex-end;" class="no-print">
+            <button type="button" class="btn btn-primary" id="btn-open-summary-in-viz">Open Design in Layout Visualizer →</button>
+          </div>
+        `;
+
+        document.getElementById("btn-print-summary")?.addEventListener("click", () => window.print());
+        document.getElementById("btn-export-txt")?.addEventListener("click", () => downloadDesignTextFile(design));
+        document.getElementById("btn-open-summary-in-viz")?.addEventListener("click", () => loadDesignIntoWorkspace(design));
+      }
+
+      function renderAll() {
+        const listEl = document.getElementById("saved-designs-list");
+        if (!listEl) return;
+
+        const designs = StorageModule.getSavedDesigns();
+        document.getElementById("designs-total-badge").textContent = String(designs.length);
+
+        if (!activeDesignId || !designs.some((d) => d.id === activeDesignId)) {
+          activeDesignId = designs[0]?.id || null;
+        }
+
+        if (designs.length === 0) {
+          listEl.innerHTML = `
+            <div class="empty-state">
+              <h4>No Saved Designs Yet</h4>
+              <p style="font-size: 0.88rem; margin: 8px 0 16px;">Create a layout in the Visualizer and click <strong>Save Design</strong> to store it here.</p>
+              <button type="button" class="btn btn-primary btn-sm" data-route="visualizer">Go to Layout Visualizer</button>
+            </div>
+          `;
+          renderSummarySheet(null);
+          return;
+        }
+
+        listEl.innerHTML = designs
+          .map((design) => {
+            const stats = computeDesignStats(design);
+            const isSelected = design.id === activeDesignId;
+            return `
+              <article class="card project-card ${isSelected ? "active-project" : ""}" data-design-id="${design.id}">
+                <div class="project-card-grid">
+                  <div class="project-mini-svg">
+                    ${generateMiniThumbnailSVG(design)}
+                  </div>
+                  <div>
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
+                      <h3 style="font-size: 1.15rem;">${design.name}</h3>
+                      <span style="font-weight: 700; color: var(--accent-primary);">${CabinetsModule.formatINR(stats.totalCost)}</span>
+                    </div>
+                    <p style="font-size: 0.83rem; color: var(--text-secondary); margin: 4px 0;">
+                      ${Number(design.dimensions.length).toFixed(2)}m × ${Number(design.dimensions.width).toFixed(2)}m (${stats.metrics.area.toFixed(2)} m²) • ${stats.totalCabinets} cabinets
+                    </p>
+                    <p style="font-size: 0.76rem; color: var(--text-secondary);">Saved: ${design.savedAt}</p>
+                  </div>
+                </div>
+                <div class="project-actions-row">
+                  <button type="button" class="btn btn-primary btn-sm open-design-btn" data-id="${design.id}">Open Design</button>
+                  <button type="button" class="btn btn-secondary btn-sm rename-design-btn" data-id="${design.id}">Rename</button>
+                  <button type="button" class="btn btn-danger btn-sm delete-design-btn" data-id="${design.id}">Delete</button>
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+
+        listEl.querySelectorAll(".project-card").forEach((card) => {
+          card.addEventListener("click", (e) => {
+            if (e.target.closest("button")) return;
+            activeDesignId = card.dataset.designId;
+            renderAll();
+          });
+        });
+
+        listEl.querySelectorAll(".open-design-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const d = designs.find((item) => item.id === btn.dataset.id);
+            if (d) loadDesignIntoWorkspace(d);
+          });
+        });
+
+        listEl.querySelectorAll(".rename-design-btn").forEach((btn) => {
+          btn.addEventListener("click", () => renameDesign(btn.dataset.id));
+        });
+
+        listEl.querySelectorAll(".delete-design-btn").forEach((btn) => {
+          btn.addEventListener("click", () => deleteDesign(btn.dataset.id));
+        });
+
+        const selectedDesign = designs.find((d) => d.id === activeDesignId) || designs[0];
+        renderSummarySheet(selectedDesign);
+      }
+
+      function init() {
+        renderAll();
+        document.getElementById("btn-save-current-as-new")?.addEventListener("click", saveCurrentWorkspaceAsDesign);
+      }
+
+      return {
+        init,
+        renderAll,
+        saveCurrentWorkspaceAsDesign
+      };
+    })();
+
+    /* ==========================================================================
+       MODULE 8: AppRouter & Application Bootstrapper (js/main.js)
+       Manages 5-page routing, preset inspiration loading, and XML/Report modal
+       ========================================================================== */
+    const AppRouter = (() => {
+      const VALID_ROUTES = ["home", "dimensions", "cabinets", "visualizer", "designs"];
+
+      function syncGlobalBadges() {
+        const selected = StorageModule.getSelectedCabinets();
+        const totalCabQty = selected.reduce((sum, item) => sum + item.quantity, 0);
+        const designs = StorageModule.getSavedDesigns();
+        const dims = StorageModule.getDimensions();
+
+        document.getElementById("nav-cab-count").textContent = String(totalCabQty);
+        document.getElementById("nav-design-count").textContent = String(designs.length);
+
+        const heroSummary = document.getElementById("hero-active-summary");
+        if (heroSummary) {
+          heroSummary.textContent = `${dims.name} • ${Number(dims.length).toFixed(2)}m × ${Number(dims.width).toFixed(2)}m`;
+        }
+      }
+
+      function navigate(route) {
+        const target = VALID_ROUTES.includes(route) ? route : "home";
+
+        document.querySelectorAll(".page-view").forEach((section) => {
+          section.classList.toggle("active", section.id === `view-${target}`);
+        });
+
+        document.querySelectorAll(".nav-link").forEach((link) => {
+          link.classList.toggle("active", link.dataset.route === target);
+        });
+
+        document.getElementById("primary-nav-links")?.classList.remove("open");
+
+        if (window.location.hash !== `#${target}`) {
+          history.replaceState(null, "", `#${target}`);
+        }
+
+        // Refresh active page data
+        if (target === "dimensions") DimensionsModule.populateFormFromStorage();
+        if (target === "cabinets") {
+          CabinetsModule.renderCatalog();
+          CabinetsModule.renderSelectedPanel();
+        }
+        if (target === "visualizer") VisualizerModule.renderAll();
+        if (target === "designs") DesignsModule.renderAll();
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      async function bootstrap() {
+        UIFeedbackModule.init();
+
+        try {
+          await XMLCabinetLoader.loadCatalog();
+        } catch (err) {
+          UIFeedbackModule.showToast("Error parsing XML cabinet catalog.", "error");
+        }
+
+        DimensionsModule.init();
+        CabinetsModule.init();
+        VisualizerModule.init();
+        DesignsModule.init();
+        syncGlobalBadges();
+
+        // Bind all navigation links & CTA route buttons
+        document.addEventListener("click", (e) => {
+          const routeTrigger = e.target.closest("[data-route]");
+          if (routeTrigger) {
+            e.preventDefault();
+            navigate(routeTrigger.dataset.route);
+          }
+        });
+
+        // Mobile hamburger menu
+        document.getElementById("mobile-menu-toggle")?.addEventListener("click", () => {
+          document.getElementById("primary-nav-links")?.classList.toggle("open");
+        });
+
+        // Handle initial URL hash
+        const initialHash = window.location.hash.replace("#", "");
+        if (VALID_ROUTES.includes(initialHash)) {
+          navigate(initialHash);
+        }
+      }
+
+      return {
+        bootstrap,
+        navigate,
+        syncGlobalBadges
+      };
+    })();
+
+    // Initialize application when DOM is ready
+    document.addEventListener("DOMContentLoaded", () => {
+      AppRouter.bootstrap();
+    });
+  </script>
+</body>
+</html>
